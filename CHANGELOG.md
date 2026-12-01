@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-01
+
+- fix(roll-core): learn child classes in ExactRounds::evaluate (#26) and fix proptest seed (#25) (#27)
+- feat(roll-core): flag possible i64 overflow in Monte Carlo analysis results (#24) (#28)
+
 ### Documentation
 
 - **Roll 3.0 design specification (`docs/spec/roll-3.0.md`).** The design basis for the Rust core and the pure TypeScript port, now in the repository. §5.3 states the AST-wide exact budget and the variable Monte Carlo sample count; §5.4 states the divisor pre-pass, which makes a reachable zero divisor error whatever the sibling order, and the error precedence; §9.1 item 4 separates the Rust byte-determinism check from the cross-language value check (probabilities within 1e-12 absolute, moments within 1e-12 relative to max(1, |x|)), and adds knife-edge margins, Monte Carlo counts and classified fixture diffs. §4 adds a parser nesting-depth limit.
