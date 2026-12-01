@@ -1548,6 +1548,16 @@ fn prop_large_products_analyze_quickly_without_panic() {
         "(3d4!>=1kl2-2)",
     ];
     const OPS: [&str; 4] = ["*", "*", "+", "-"];
+    // Deterministic by default (`RngSeed::Fixed`), so the case count, runtime, and any failure
+    // are reproducible in CI. Set `ROLL_PROPTEST_RANDOM_SEED=1` to explore with a fresh,
+    // `RngSeed::Random` seed instead (e.g. when hunting for a new failing case locally).
+    let rng_seed = if std::env::var_os("ROLL_PROPTEST_RANDOM_SEED")
+        .is_some_and(|v| !v.is_empty() && v != "0")
+    {
+        proptest::test_runner::RngSeed::Random
+    } else {
+        proptest::test_runner::RngSeed::Fixed(0x526f_6c6c_3330_2126)
+    };
     let config = proptest::test_runner::Config {
         cases: if cfg!(all(not(debug_assertions), not(target_arch = "wasm32"))) {
             256
@@ -1555,6 +1565,7 @@ fn prop_large_products_analyze_quickly_without_panic() {
             24
         },
         failure_persistence: None,
+        rng_seed,
         ..proptest::test_runner::Config::default()
     };
     let planned = config.cases;
@@ -1793,6 +1804,36 @@ fn exact_rounds_review_findings_of_23_round_2() {
             Err(RollError::DivisorUnchecked { .. } | RollError::DivisionByZero)
         )
     });
+}
+
+#[test]
+fn exact_rounds_evaluate_learns_child_classes_of_26() {
+    // #26: `ExactRounds::evaluate` computes a `Succeeds` item's own child supports (`l`/`r`)
+    // directly (`known`'s `try_exact` arm), not only through `ExactRounds::run`'s per-item
+    // `memo.learn` call. Before the fix, that computed support was not learned into the shared
+    // `RoundMemo`: in particular, a multiplicand's class that `evaluate` found empty (no success
+    // value, as `O` below: no product of two d1000 faces is 999981..=999984, so every run of
+    // `O` overflows) was not recorded in `memo.never`, nor its support kept in `memo.dists`. A
+    // sibling item that reaches the same class only as `evaluate`'s child (not as a
+    // `ExactRounds::add`-ed item of its own) could then redo the same work, or (depending on
+    // which copy the rounds reach first, which depends on the order terms are summed in) see a
+    // different set of "already known" facts than the other order does. Learning the child's
+    // class in `evaluate` itself, exactly as `run` learns a top-level item, makes what the rounds
+    // know about `O` the same regardless of which order adds its containing items first, so the
+    // two orders below agree.
+    let o = "((1d1000*1d1000-999983)*4611686018427387904)";
+    let t2 = format!("((((1d10000*1d10000)+{o})+1/(1d2-1))*4611686018427387900)+1/(1d2-1)");
+    let t1_mul = format!("(((1d10000*1d10000)*{o})+1/(1d2-1))");
+    let check = |src: &str| {
+        let t0 = std::time::Instant::now();
+        let got = analyze(&parse(src).unwrap()).map(|_| ());
+        assert!(t0.elapsed() < sampled_bound(), "{src}: {:?}", t0.elapsed());
+        got
+    };
+    let forward = check(&format!("{t1_mul}+{t2}"));
+    let backward = check(&format!("{t2}+{t1_mul}"));
+    assert_eq!(forward, backward, "T1_mul + T2 vs T2 + T1_mul");
+    assert_eq!(forward, Err(RollError::ArithmeticOverflow));
 }
 
 /// Primes from 999,000 up: none is a product of two faces of a d1000.
