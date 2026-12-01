@@ -4,22 +4,25 @@ use core::num::NonZeroU64;
 use roll_core::{
     AnalysisMethod, DEFAULT_MONTE_CARLO_SAMPLES, Distribution, KeepDropOp, MAX_ANALYZE_DICE,
     MAX_EXPLOSIONS, MAX_REROLLS, MIN_MONTE_CARLO_SAMPLES, ModelledCaps, RollError, TargetDirection,
-    analyze, compare, compute_stats, lemire_witness_word, monte_carlo_distribution, parse,
-    reduce_keep_drop_interval,
+    analyze, compare, compute_stats, evaluate_with_tape, lemire_witness_word,
+    monte_carlo_distribution, parse, reduce_keep_drop_interval,
 };
 
-/// Sample count of a Monte Carlo method, after checking its `ci95_half_width`.
+/// Sample count of a Monte Carlo method, after checking its `ci95_half_width` and that none of
+/// these small-dice fixtures trip the `§5.4` overflow flag.
 fn mc_samples(method: AnalysisMethod) -> u32 {
     match method {
         AnalysisMethod::MonteCarlo {
             samples,
             ci95_half_width,
+            overflow_possible,
         } => {
             let expected = 1.96 * (0.25 / f64::from(samples)).sqrt();
             assert!(
                 (ci95_half_width - expected).abs() <= 1e-15,
                 "ci95_half_width {ci95_half_width} != {expected} at {samples} samples"
             );
+            assert!(!overflow_possible, "unexpected overflow_possible: true");
             samples
         }
         other => panic!("expected MonteCarlo, got {other:?}"),
@@ -1461,6 +1464,101 @@ fn a_left_operand_over_the_draw_budget_hides_later_errors() {
     });
     assert_quick(&format!("{group}+1/(1d2-1)"), &budget);
     assert_quick(&format!("{group}+(9223372036854775807+1d2)"), &budget);
+}
+
+/// #24: a sampled result whose support pass cannot rule out a reachable `i64` arithmetic
+/// overflow is flagged `overflow_possible: true`, distinct from `§5.4`'s zero-divisor guarantee.
+#[test]
+fn monte_carlo_flags_the_issue_24_overflow_and_the_near_boundary_case_does_not() {
+    // One of the `10^12` face pairs, `1_000_000 / 1_000_000`, overflows `i64`
+    // (`1_000_000 * 1_000_000 * 9_223_373 > i64::MAX`): the exact phase cannot enumerate a
+    // `10^6 * 10^6` support within `MAX_EXACT_STATES`, so this falls back to Monte Carlo.
+    let overflowing = parse("1d1000000*1d1000000*9223373").unwrap();
+    let rep = analyze(&overflowing).unwrap();
+    let AnalysisMethod::MonteCarlo {
+        overflow_possible, ..
+    } = rep.method
+    else {
+        panic!("expected MonteCarlo, got {:?}", rep.method);
+    };
+    assert!(overflow_possible);
+    let json = serde_json::to_value(rep.method).unwrap();
+    assert_eq!(json["overflow_possible"], serde_json::json!(true));
+
+    // The engine tape at those exact faces (`1_000_000` on both dice, the last Lemire witness
+    // word for a span of `1,000,000`) raises `ArithmeticOverflow`, confirming the flag is real.
+    let span = NonZeroU64::new(1_000_000).unwrap();
+    let word = lemire_witness_word(span, 999_999);
+    assert_eq!(
+        evaluate_with_tape(&overflowing, &[word, word]),
+        Err(RollError::ArithmeticOverflow)
+    );
+
+    // One multiplier below the overflowing constant: `999_999 * 1_000_000 * 9_223_373 ==
+    // 9_223_363_776_627_000_000 <= i64::MAX`, so every reachable product fits and the flag stays
+    // unset (and is omitted from the wire form entirely).
+    let non_overflowing = parse("1d999999*1d1000000*9223373").unwrap();
+    let rep2 = analyze(&non_overflowing).unwrap();
+    let AnalysisMethod::MonteCarlo {
+        overflow_possible: ov2,
+        ..
+    } = rep2.method
+    else {
+        panic!("expected MonteCarlo, got {:?}", rep2.method);
+    };
+    assert!(!ov2);
+    let json2 = serde_json::to_value(rep2.method).unwrap();
+    assert!(
+        json2.get("overflow_possible").is_none(),
+        "{json2:?} must omit overflow_possible when false"
+    );
+
+    // A small, non-overflowing dice sum never flags it either.
+    let rep3 = analyze(&parse("100d100").unwrap()).unwrap();
+    assert!(matches!(
+        rep3.method,
+        AnalysisMethod::Exact { .. }
+            | AnalysisMethod::MonteCarlo {
+                overflow_possible: false,
+                ..
+            }
+    ));
+}
+
+/// #24: `compare`'s method carries `overflow_possible: true` whenever either sampled side can.
+#[test]
+fn compare_propagates_overflow_possible_from_either_sampled_side() {
+    let overflowing = parse("1d1000000*1d1000000*9223373").unwrap();
+    let small = parse("4d6!kh3").unwrap();
+
+    let cmp = compare(&overflowing, &small).unwrap();
+    let AnalysisMethod::MonteCarlo {
+        overflow_possible, ..
+    } = cmp.method
+    else {
+        panic!("expected MonteCarlo, got {:?}", cmp.method);
+    };
+    assert!(overflow_possible);
+
+    let cmp_swapped = compare(&small, &overflowing).unwrap();
+    let AnalysisMethod::MonteCarlo {
+        overflow_possible: swapped,
+        ..
+    } = cmp_swapped.method
+    else {
+        panic!("expected MonteCarlo, got {:?}", cmp_swapped.method);
+    };
+    assert!(swapped);
+
+    let cmp_safe = compare(&small, &parse("3d6").unwrap()).unwrap();
+    let AnalysisMethod::MonteCarlo {
+        overflow_possible: safe,
+        ..
+    } = cmp_safe.method
+    else {
+        panic!("expected MonteCarlo, got {:?}", cmp_safe.method);
+    };
+    assert!(!safe);
 }
 
 #[test]

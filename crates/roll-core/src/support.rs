@@ -872,7 +872,31 @@ fn reach_tri(reach: &Reach<'_>) -> Tri {
 /// whose depth the parser caps at `MAX_NESTING_DEPTH`.
 pub(crate) fn walk<'a>(expr: &'a Expr, out: &mut Vec<DivisorRecord<'a>>) -> Abs {
     let mut facts = Facts::new();
-    walk_inner(expr, &Some(Vec::new()), 0, out, &mut facts).0
+    let mut overflow = false;
+    walk_inner(expr, &Some(Vec::new()), 0, out, &mut facts, &mut overflow).0
+}
+
+/// Whether some engine-reachable `Add`, `Sub`, `Mul`, `UnaryNeg` or `DivFloor` node of `expr` can
+/// raise [`crate::error::RollError::ArithmeticOverflow`] (`i64` arithmetic overflow, never a zero
+/// divisor, which [`walk`]'s divisor records cover separately).
+///
+/// Reuses the same engine-order walk as [`walk`] (reachability, the `MAX_TOTAL_DRAWS` budget, and
+/// a node's own operator safety, [`op_safe`]): a node whose operands cannot both succeed on the
+/// same execution (an always-failing earlier sibling, or past the draw budget) never contributes,
+/// even when its operator would overflow for some pair of values in its operands' `may` sets.
+pub(crate) fn overflow_possible(expr: &Expr) -> bool {
+    let mut facts = Facts::new();
+    let mut overflow = false;
+    let mut sink = Vec::new();
+    walk_inner(
+        expr,
+        &Some(Vec::new()),
+        0,
+        &mut sink,
+        &mut facts,
+        &mut overflow,
+    );
+    overflow
 }
 
 /// Fewest `roll_single_die` calls one die of `spec` makes (the initial roll, its rerolls and its
@@ -967,6 +991,7 @@ fn walk_inner<'a>(
     prefix: u64,
     out: &mut Vec<DivisorRecord<'a>>,
     facts: &mut Facts,
+    overflow: &mut bool,
 ) -> (Abs, u64) {
     let over = |draws: u64| prefix.saturating_add(draws) > u64::from(MAX_TOTAL_DRAWS);
     // `(op, right, left, node)` per binary node of the left spine, outermost first.
@@ -981,7 +1006,7 @@ fn walk_inner<'a>(
         Expr::Number(v) => (Abs::exact(IvSet::point(*v)), 0),
         Expr::Dice(spec) => (dice_abs(spec), group_min_draws(spec)),
         Expr::UnaryNeg(inner) => {
-            let (a, d) = walk_inner(inner, reach, prefix, out, facts);
+            let (a, d) = walk_inner(inner, reach, prefix, out, facts, overflow);
             leftmost_safe = !a.may.contains(i64::MIN);
             let must = a.must.neg(Kind::Must);
             let may = a.may.neg(Kind::May).union(&must, Kind::May);
@@ -991,6 +1016,10 @@ fn walk_inner<'a>(
     };
     if over(draws) {
         acc = Abs::never();
+    } else if !leftmost_safe && reach_tri(reach) != Tri::No {
+        // `leftmost` is evaluated immediately on entering this call, so it is reached exactly
+        // when the caller's `reach` says so (the same rule a division's `reached` field uses).
+        *overflow = true;
     }
     record_fact(facts, leftmost, &acc, leftmost_safe);
     for &(op, right, left, node) in spine.iter().rev() {
@@ -1004,18 +1033,20 @@ fn walk_inner<'a>(
                 Some(c)
             }
         };
+        let right_reached = reach_tri(&right_reach);
         let (r, r_draws) = walk_inner(
             right,
             &right_reach,
             prefix.saturating_add(draws),
             out,
             facts,
+            overflow,
         );
         if op == BinaryOp::DivFloor {
             out.push(DivisorRecord {
                 node,
                 divisor: right,
-                reached: reach_tri(&right_reach),
+                reached: right_reached,
                 conds: right_reach.unwrap_or_default(),
                 zero: r.reaches(0),
             });
@@ -1025,6 +1056,12 @@ fn walk_inner<'a>(
         acc = if over(draws) {
             Abs::never()
         } else {
+            // `node`'s operator applies only once `right` evaluates with its operands succeeded
+            // (the dividend aside, already folded into `acc`): the same reachability a division's
+            // `reached` field uses.
+            if !safe && right_reached != Tri::No {
+                *overflow = true;
+            }
             binary_abs(op, &acc, &r)
         };
         record_fact(facts, node, &acc, safe);
@@ -1339,6 +1376,62 @@ mod tests {
         // Pool contributions.
         assert_eq!(records("1/(3d6cs>=5cf<=1+3)"), [(Tri::Yes, Tri::Yes)]);
         assert_eq!(records("1/(3d6cs>=5+1)"), [(Tri::Yes, Tri::No)]);
+    }
+
+    fn flags(src: &str) -> bool {
+        overflow_possible(&parse(src).unwrap())
+    }
+
+    /// `overflow_possible` on the issue #24 triple product: one of its `10^12` face pairs
+    /// (`1000000/1000000`) overflows `i64` (`1_000_000 * 1_000_000 * 9_223_373 > i64::MAX`), so
+    /// the engine tape at those faces errors even though the flag is a static, pre-sampling check.
+    #[test]
+    fn overflow_possible_flags_the_issue_24_triple_product() {
+        assert!(flags("1d1000000*1d1000000*9223373"));
+
+        use crate::eval::evaluate_with_tape;
+        let expr = parse("1d1000000*1d1000000*9223373").unwrap();
+        let span = core::num::NonZeroU64::new(1_000_000).unwrap();
+        // `999_999` selects the `1_000_000` face (`k = span.get() - 1`) on each die.
+        let word = crate::analyze::lemire_witness_word(span, 999_999);
+        let err = evaluate_with_tape(&expr, &[word, word]).expect_err("1000000/1000000 overflows");
+        assert_eq!(err, crate::error::RollError::ArithmeticOverflow);
+    }
+
+    /// Expressions whose extreme reachable product still fits `i64` are never flagged, including
+    /// the near-boundary case one multiplier below the overflowing one
+    /// (`999_999 * 1_000_000 * 9_223_373 == 9_223_363_776_627_000_000 <= i64::MAX`).
+    #[test]
+    fn overflow_possible_false_when_every_reachable_value_fits_i64() {
+        assert!(!flags("1d999999*1d1000000*9223373"));
+        assert!(!flags("100d100"));
+        assert!(!flags("500d1000"));
+        assert!(!flags("1d1000000*1d1000000"));
+        assert!(!flags("1d1000000*999999*9223373"));
+    }
+
+    /// One reachable `Add`, `Sub`, `UnaryNeg` or `DivFloor` overflow each, every one of them
+    /// unconditionally reached (no earlier operand can fail).
+    #[test]
+    fn overflow_possible_flags_every_overflow_kind() {
+        assert!(flags("9223372036854775807+1d6")); // Add
+        assert!(flags("(-9223372036854775808)-1d6")); // Sub
+        assert!(flags("-(-9223372036854775808)")); // UnaryNeg of i64::MIN
+        assert!(flags("(-9223372036854775808)/-1")); // DivFloor of i64::MIN / -1
+    }
+
+    /// An overflow that sits past an always-failing earlier sibling, or past the
+    /// `MAX_TOTAL_DRAWS` budget, is never reached by the engine, so it is not flagged.
+    #[test]
+    fn overflow_possible_ignores_unreachable_overflow() {
+        // The left term's divisor is the literal `0`, unconditionally: the engine never evaluates
+        // the right term, whatever its own dice show.
+        assert!(!flags("(1d6/0)+(1d1000000*1d1000000*9223373)"));
+        // A dice group whose fewest draws alone exceed `MAX_TOTAL_DRAWS` (every one of its
+        // `10,000` dice shows the only face, `1`, stuck after `MAX_REROLLS` on each of the three
+        // chained `r=1` modifiers: `10,000 * (1 + 3 * 100) = 3,010,000 > MAX_TOTAL_DRAWS`) makes
+        // everything after it in the same expression unreachable.
+        assert!(!flags("10000d1r=1r=1r=1+(-(-9223372036854775808))"));
     }
 
     /// Differential check against the exact analyzer: on every generated expression that analyzes
