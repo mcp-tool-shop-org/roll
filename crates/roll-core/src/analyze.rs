@@ -280,15 +280,31 @@ pub enum AnalysisMethod {
         /// `MIN_MONTE_CARLO_SAMPLES` floor and `0.0031` at `DEFAULT_MONTE_CARLO_SAMPLES`. For
         /// [`compare`] it uses the smaller side's `samples`.
         ci95_half_width: f64,
+        /// Whether the support pass (`crate::support::overflow_possible`) found a reachable `i64`
+        /// arithmetic operation it could not rule out overflowing (`§5.4` covers only a zero
+        /// divisor, never this): `samples` sampled trials may then include some that error with
+        /// [`crate::error::RollError::ArithmeticOverflow`] instead of contributing to the
+        /// distribution, however rare the overflowing face combination is. Omitted from the wire
+        /// form when `false` (`§5.3`).
+        #[serde(default, skip_serializing_if = "core::ops::Not::not")]
+        overflow_possible: bool,
     },
 }
 
 impl AnalysisMethod {
-    /// The Monte Carlo tag for `samples` completed trials, with its worst-case 95% half-width.
+    /// The Monte Carlo tag for `samples` completed trials, with its worst-case 95% half-width and
+    /// `overflow_possible: false`.
     pub fn monte_carlo(samples: u32) -> Self {
+        Self::monte_carlo_with_overflow(samples, false)
+    }
+
+    /// [`Self::monte_carlo`], additionally flagging whether the support pass could not rule out a
+    /// reachable `i64` arithmetic overflow (`crate::support::overflow_possible`).
+    pub fn monte_carlo_with_overflow(samples: u32, overflow_possible: bool) -> Self {
         Self::MonteCarlo {
             samples,
             ci95_half_width: canon_f64(1.96 * sqrt_f64(0.25 / f64::from(samples.max(1)))),
+            overflow_possible,
         }
     }
 }
@@ -689,7 +705,10 @@ fn sampling_phase(
     Ok(AnalysisReport {
         distribution,
         stats,
-        method: AnalysisMethod::monte_carlo(samples),
+        method: AnalysisMethod::monte_carlo_with_overflow(
+            samples,
+            crate::support::overflow_possible(expr),
+        ),
     })
 }
 
@@ -798,11 +817,33 @@ pub fn compare_with_min_samples(
             }
         }
         (
-            AnalysisMethod::MonteCarlo { samples: sl, .. },
-            AnalysisMethod::MonteCarlo { samples: sr, .. },
-        ) => AnalysisMethod::monte_carlo(sl.min(sr)),
-        (AnalysisMethod::MonteCarlo { samples, .. }, _)
-        | (_, AnalysisMethod::MonteCarlo { samples, .. }) => AnalysisMethod::monte_carlo(samples),
+            AnalysisMethod::MonteCarlo {
+                samples: sl,
+                overflow_possible: ol,
+                ..
+            },
+            AnalysisMethod::MonteCarlo {
+                samples: sr,
+                overflow_possible: or,
+                ..
+            },
+        ) => AnalysisMethod::monte_carlo_with_overflow(sl.min(sr), ol || or),
+        (
+            AnalysisMethod::MonteCarlo {
+                samples,
+                overflow_possible,
+                ..
+            },
+            _,
+        )
+        | (
+            _,
+            AnalysisMethod::MonteCarlo {
+                samples,
+                overflow_possible,
+                ..
+            },
+        ) => AnalysisMethod::monte_carlo_with_overflow(samples, overflow_possible),
     };
 
     let a = &left_report.distribution;
