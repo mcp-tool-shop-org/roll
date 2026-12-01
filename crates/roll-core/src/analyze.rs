@@ -1346,34 +1346,57 @@ impl ExactRounds {
     /// For `Succeeds` on `l op r`, when `l` does not fit the cap, `r` is still evaluated on a
     /// budget of the same cap: if `r` has no success value, neither has the item. So one
     /// `Succeeds` item spends at most twice the round's cap.
-    fn evaluate(
-        item: &Expr,
+    ///
+    /// A child (`l` or `r`) computed here that is not already in `memo` (no memo hit) is learned
+    /// into it exactly as [`run`](Self::run) learns a top-level item's result: its class is
+    /// marked `never` when it has no success value (so a sibling item containing it is decided
+    /// without evaluating it again) or `nonempty` otherwise, and its support is stored in
+    /// `memo.dists`, under the same [`MAX_EXACT_LIVE_STATES`] cap, when it still fits. This makes
+    /// what is learned about a child the same whether it is reached as a top-level item or only
+    /// as an operand of one, so the order items are added in (which children end up as items of
+    /// their own) cannot change what the rounds decide.
+    fn evaluate<'a>(
+        item: &'a Expr,
         want: Want,
         budget: &mut ExactBudget,
-        memo: &RoundMemo<'_>,
+        memo: &mut RoundMemo<'a>,
     ) -> Result<(Distribution, bool), ExactAbort> {
-        let known = |e: &Expr, budget: &mut ExactBudget| -> ExactNodeResult {
+        fn known<'a>(
+            e: &'a Expr,
+            budget: &mut ExactBudget,
+            memo: &mut RoundMemo<'a>,
+        ) -> ExactNodeResult {
             match memo.lookup(e) {
                 Some(MemoHit::TooLarge) => Err(ExactAbort::TooLarge),
                 Some(MemoHit::Support(d)) => {
+                    let d = d.clone();
                     budget.charge_transitions(d.len().max(1) as u128)?;
                     budget.reserve_live(d.len())?;
-                    Ok((d.clone(), ModelledCaps::default()))
+                    Ok((d, ModelledCaps::default()))
                 }
-                None => try_exact(e, budget, None, Some(memo)),
+                None => {
+                    let (dist, caps) = try_exact(e, budget, None, Some(memo))?;
+                    let c = memo.class(e);
+                    memo.learn(c, &dist, true);
+                    if memo.stored.saturating_add(dist.len()) <= MAX_EXACT_LIVE_STATES {
+                        memo.stored += dist.len();
+                        memo.dists.insert(c, dist.clone());
+                    }
+                    Ok((dist, caps))
+                }
             }
-        };
+        }
         match (want, item) {
-            (Want::Succeeds, Expr::Binary { op, left, right }) => match known(left, budget) {
+            (Want::Succeeds, Expr::Binary { op, left, right }) => match known(left, budget, memo) {
                 Ok((l, _)) if l.is_empty() => Ok((l, false)),
                 Ok((l, _)) => {
-                    let (r, _) = known(right, budget)?;
+                    let (r, _) = known(right, budget, memo)?;
                     budget.charge_transitions(l.len() as u128)?;
                     Ok((stand_in(any_success(*op, &l, &r)), false))
                 }
                 Err(ExactAbort::TooLarge) => {
                     let mut right_budget = ExactBudget::tolerant_with_cap(budget.max_transitions);
-                    let r = known(right, &mut right_budget);
+                    let r = known(right, &mut right_budget, memo);
                     budget.transitions =
                         budget.transitions.saturating_add(right_budget.transitions);
                     match r {
@@ -4796,10 +4819,10 @@ mod tests {
             let got: BTreeSet<i64> = dist.entries().iter().map(|&(v, _)| v).collect();
             assert_eq!(got, want, "{src}");
             // The existence check the rounds use for an undecided operand agrees.
-            let memo = super::RoundMemo::new(&expr);
+            let mut memo = super::RoundMemo::new(&expr);
             let mut budget = ExactBudget::tolerant_with_cap(MAX_EXACT_STATES);
             let (stand_in, _) =
-                super::ExactRounds::evaluate(&expr, super::Want::Succeeds, &mut budget, &memo)
+                super::ExactRounds::evaluate(&expr, super::Want::Succeeds, &mut budget, &mut memo)
                     .unwrap();
             assert_eq!(stand_in.is_empty(), want.is_empty(), "{src}: succeeds");
             // With the left operand's support in the memo (a memo hit, as in the rounds), the
@@ -4815,9 +4838,13 @@ mod tests {
                     let again: BTreeSet<i64> = d.entries().iter().map(|&(v, _)| v).collect();
                     assert_eq!(again, want, "{src}: memo hit");
                     let mut b = ExactBudget::tolerant_with_cap(MAX_EXACT_STATES);
-                    let (si, _) =
-                        super::ExactRounds::evaluate(&expr, super::Want::Succeeds, &mut b, &memo)
-                            .unwrap();
+                    let (si, _) = super::ExactRounds::evaluate(
+                        &expr,
+                        super::Want::Succeeds,
+                        &mut b,
+                        &mut memo,
+                    )
+                    .unwrap();
                     assert_eq!(si.is_empty(), want.is_empty(), "{src}: succeeds, memo hit");
                     memo_hits += 1;
                 }
@@ -4851,7 +4878,7 @@ mod tests {
             &never,
             super::Want::Succeeds,
             &mut b,
-            &super::RoundMemo::new(&never),
+            &mut super::RoundMemo::new(&never),
         )
         .unwrap();
         assert!(si.is_empty());
