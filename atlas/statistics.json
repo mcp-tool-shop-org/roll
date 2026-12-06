@@ -117,7 +117,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 18,
+      "qualifyingSourceCommits": 19,
       "rebaseline": null
     },
     {
@@ -133,7 +133,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 19,
+      "qualifyingSourceCommits": 20,
       "rebaseline": null
     }
   ],
@@ -146,8 +146,8 @@
         "path": ".gitattributes"
       },
       {
-        "commits": 21,
-        "lines": 456,
+        "commits": 22,
+        "lines": 458,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -161,8 +161,8 @@
         "path": ".gitignore"
       },
       {
-        "commits": 27,
-        "lines": 256,
+        "commits": 28,
+        "lines": 262,
         "path": "CHANGELOG.md"
       },
       {
@@ -201,8 +201,8 @@
         "path": "README.ja.md"
       },
       {
-        "commits": 6,
-        "lines": 105,
+        "commits": 7,
+        "lines": 107,
         "path": "README.md"
       },
       {
@@ -231,8 +231,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 17,
-        "lines": 522,
+        "commits": 18,
+        "lines": 536,
         "path": "atlas/README.md"
       },
       {
@@ -241,18 +241,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 17,
-        "lines": 2143,
+        "commits": 18,
+        "lines": 2213,
         "path": "atlas/page.json"
       },
       {
-        "commits": 17,
-        "lines": 4002,
+        "commits": 18,
+        "lines": 4323,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 17,
-        "lines": 23302,
+        "commits": 18,
+        "lines": 24728,
         "path": "atlas/structure.json"
       },
       {
@@ -421,13 +421,13 @@
         "path": "fixtures/conformance/v3/MANIFEST.sha256"
       },
       {
-        "commits": 13,
-        "lines": 3640,
+        "commits": 14,
+        "lines": 3644,
         "path": "package-lock.json"
       },
       {
-        "commits": 13,
-        "lines": 33,
+        "commits": 14,
+        "lines": 35,
         "path": "package.json"
       },
       {
@@ -571,8 +571,8 @@
         "path": "src/mcp/server.ts"
       },
       {
-        "commits": 5,
-        "lines": 49,
+        "commits": 6,
+        "lines": 139,
         "path": "src/mcp/tools.ts"
       },
       {
@@ -696,8 +696,8 @@
         "path": "tests/index.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 5,
+        "commits": 2,
+        "lines": 109,
         "path": "tests/mcp.test.ts"
       },
       {
@@ -741,9 +741,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-05T18:41:22.099Z",
+  "generatedAt": "2026-12-06T12:13:32.614Z",
   "generatedFrom": {
-    "commit": "8b496e69649525024be8fac2a0000abd9794e3a0"
+    "commit": "a3af38065eadfcd2cea6765d5a726c33f84263c7"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -757,71 +757,78 @@
     {
       "a": "README.md",
       "b": "src/bin.ts",
+      "either": 9,
+      "shared": 5,
+      "strength": 0.555556
+    },
+    {
+      "a": "README.md",
+      "b": "src/bridge/handler.ts",
+      "either": 7,
+      "shared": 5,
+      "strength": 0.714286
+    },
+    {
+      "a": "README.md",
+      "b": "src/display/format.ts",
+      "either": 7,
+      "shared": 4,
+      "strength": 0.571429
+    },
+    {
+      "a": "README.md",
+      "b": "src/mcp/server.ts",
       "either": 8,
       "shared": 5,
       "strength": 0.625
     },
     {
       "a": "README.md",
-      "b": "src/bridge/handler.ts",
-      "either": 6,
-      "shared": 5,
-      "strength": 0.833333
-    },
-    {
-      "a": "README.md",
-      "b": "src/display/format.ts",
-      "either": 6,
-      "shared": 4,
-      "strength": 0.666667
-    },
-    {
-      "a": "README.md",
-      "b": "src/mcp/server.ts",
+      "b": "src/mcp/tools.ts",
       "either": 7,
-      "shared": 5,
-      "strength": 0.714286
+      "shared": 4,
+      "strength": 0.571429
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
@@ -897,9 +904,9 @@
     {
       "a": "package-lock.json",
       "b": "package.json",
-      "either": 12,
-      "shared": 7,
-      "strength": 0.583333
+      "either": 13,
+      "shared": 8,
+      "strength": 0.615385
     },
     {
       "a": "src/bin.ts",
@@ -937,8 +944,29 @@
       "strength": 0.857143
     },
     {
+      "a": "src/bridge/handler.ts",
+      "b": "src/mcp/tools.ts",
+      "either": 7,
+      "shared": 4,
+      "strength": 0.571429
+    },
+    {
       "a": "src/display/format.ts",
       "b": "src/mcp/server.ts",
+      "either": 8,
+      "shared": 4,
+      "strength": 0.5
+    },
+    {
+      "a": "src/display/format.ts",
+      "b": "src/mcp/tools.ts",
+      "either": 6,
+      "shared": 4,
+      "strength": 0.666667
+    },
+    {
+      "a": "src/mcp/server.ts",
+      "b": "src/mcp/tools.ts",
       "either": 8,
       "shared": 4,
       "strength": 0.5
@@ -954,16 +982,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-05T13:19:06-05:00",
+    "headDate": "2026-12-06T02:46:09-05:00",
     "inScopeFiles": 134,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 54,
+    "qualifyingCommits": 58,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-08T18:19:06.000Z",
+    "since": "2026-06-09T07:46:09.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

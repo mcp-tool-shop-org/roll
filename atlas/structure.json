@@ -9,7 +9,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "eb51195a4a48e1c7137a57928f15c76bfd57252ffb7ebf9145b3cb01567825d0",
+          "hash": "bd871366244a5138d13fe6e3d6a969a04da0394d030ff411f801a86d8b2e6851",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -1300,7 +1300,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "64e640a245208af613f2799a28bfc0a0f96338dbcac7db11209cd60a1cc1a5d8",
+          "hash": "a3f7b1e16d3b8249e7cf078449136253c0b8703f4f07e8a512ea536a584f5914",
           "path": "CHANGELOG.md"
         },
         {
@@ -1336,7 +1336,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "85471850cf956ab9e967a4c785bbdb3f3b77fa3d816754c7ae7ac44d90687e66",
+          "hash": "e644776c67c238909af35c6f5adfcc51708e47785f8aec42fef53691698b47ed",
           "path": "README.md"
         },
         {
@@ -1364,11 +1364,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "b0bb719e40933947f6f870bb192eac2ced804747c88abd33ada6989b6084c656",
+          "hash": "0df65e23c0a313cd0f6fbb7377bc2eec28b22a707abe46f4aab89c0f4656dfe7",
           "path": "package-lock.json"
         },
         {
-          "hash": "b89504b2e723aba5172ee4911901231015afa92462177e41ddaba49403300956",
+          "hash": "9ff0d5068d855257b2e93895cd1d86e64233d8621351abb7fb53c8691da9122a",
           "path": "package.json"
         },
         {
@@ -6389,7 +6389,7 @@
           ]
         },
         {
-          "hash": "2d9b1bf11b81bc0305692ccd8faa6c178473eaf147f6bcbab0fdf7ff5e5ed79c",
+          "hash": "14ec19b0fbb10d4b3e51852b69154242ce9e919bc041e4f530f6dfd51ad6e12e",
           "path": "src/mcp/tools.ts"
         },
         {
@@ -7874,7 +7874,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "ba9b75052734d5a4efeb11eb5414ff6cf2864608ca6144a492848f66db4912e7",
+          "hash": "b09ce35a9e582ea95d87b5862b8231ef73e1461a1b52ddab6462cdbffeef5cd6",
           "importNames": [
             {
               "form": "import",
@@ -7895,7 +7895,12 @@
               "typeOnly": false
             }
           ],
+          "importOrder": [
+            "src/mcp/tools.ts",
+            "src/mcp/server.ts"
+          ],
           "importsFiles": [
+            "src/mcp/server.ts",
             "src/mcp/tools.ts"
           ],
           "packages": [
@@ -8309,39 +8314,6 @@
       ],
       "elsewhere": [],
       "file": ".github/workflows/ci.yml",
-      "findings": [
-        {
-          "job": "test",
-          "legs": 2,
-          "lines": [
-            {
-              "file": ".github/workflows/ci.yml",
-              "line": 45
-            },
-            {
-              "file": ".github/workflows/ci.yml",
-              "line": 58
-            },
-            {
-              "file": "package-lock.json",
-              "line": 1491
-            }
-          ],
-          "package": "vitest",
-          "pinnedBy": {
-            "step": "1",
-            "version": "${{ matrix.node-version }}"
-          },
-          "pins": [
-            "23"
-          ],
-          "requires": "^20.0.0 || ^22.0.0 || >=24.0.0",
-          "rule": "D1",
-          "step": "5",
-          "tool": "vitest run",
-          "version": "4.1.12"
-        }
-      ],
       "jobs": [
         {
           "basis": "declared",
@@ -8366,8 +8338,8 @@
                   "range": ">=22.0.0 <23.0.0-0"
                 },
                 {
-                  "from": "23",
-                  "range": ">=23.0.0 <24.0.0-0"
+                  "from": "24",
+                  "range": ">=24.0.0 <25.0.0-0"
                 }
               ],
               "step": "1",
@@ -9223,7 +9195,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "8b496e69649525024be8fac2a0000abd9794e3a0",
+    "commit": "a3af38065eadfcd2cea6765d5a726c33f84263c7",
     "tracked": 129
   },
   "landings": [
@@ -9477,7 +9449,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "2.1.4"
+      "version": "2.1.5"
     },
     {
       "name": "site",
@@ -9592,7 +9564,7 @@
       "name": "@mcptoolshop/roll",
       "purl": "pkg:npm/%40mcptoolshop/roll",
       "repository": "https://github.com/mcp-tool-shop-org/roll",
-      "version": "2.1.4"
+      "version": "2.1.5"
     }
   ],
   "submodules": [],
