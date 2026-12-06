@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-12-06
+
+- fix(mcp): add behavior-accurate 4-hint ToolAnnotations across all 6 dice tools (#33)
+- docs: add M8ven Live Score badge to README (#32)
+- security/ci: clear lockfile advisories (#30) and pin Atlas 1.28.0 (#31)
+
 ## [2.1.4] - 2026-12-01
 
 - fix(roll-core): learn child classes in ExactRounds::evaluate (#26) and fix proptest seed (#25) (#27)
