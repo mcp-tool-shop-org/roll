@@ -11,6 +11,8 @@
   <a href="https://www.npmjs.com/package/@mcptoolshop/roll"><img src="https://img.shields.io/npm/v/@mcptoolshop/roll" alt="npm version"></a>
 </p>
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/roll)](https://m8ven.ai/mcp/mcp-tool-shop-org/roll?s=readme)
+
 <p align="center">Universal RPG dice engine — full notation, probability analysis, game tables, and engine integration.</p>
 
 ```
