@@ -1,14 +1,14 @@
 # roll: how it works
 
-Mapped at 2026-12-05 from commit 8b496e6 by Atlas 1.28.0.
+Mapped at 2026-12-06 from commit a3af380 by Atlas 1.28.0.
 
 ## What this is
 
 8 parts, mostly TypeScript (58 files), Rust (24), CSS (2), Astro (1) and JavaScript (1). Work enters through 8 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run roll, roll-bridge and roll-mcp. People import @mcptoolshop/roll. roll is a command built from crates/roll-cli (nothing ships it).
 
-## What changed since 2026-11-14 (7b58b2a)
+## What changed since 2026-12-05 (8b496e6)
 
-Nothing structural changed since 2026-11-14; 16 files changed content.
+Nothing structural changed since 2026-12-05; 7 files changed content.
 
 ## What comes in
 
