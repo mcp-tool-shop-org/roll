@@ -65,44 +65,12 @@ function tryMatchKeyword(
   for (const [keyword, type] of KEYWORDS) {
     if (!remaining.startsWith(keyword)) continue;
 
-    // Ensure the character after the keyword is not a letter (word boundary).
-    // This prevents matching "min" inside "mint" or "r" inside "roll".
-    const nextChar = input[pos + keyword.length];
-    if (nextChar && nextChar >= "a" && nextChar <= "z") continue;
-    if (nextChar && nextChar >= "A" && nextChar <= "Z") continue;
-
-    // Context-sensitive disambiguation for dh/dl/r/ro/cs/cf/sa/sd/min/max:
-    // These are modifier keywords only valid after dice-related tokens.
-    // Without this check, "d20" would match "d" then fail on "2" if "d" + something matched.
-    if (type === TokenType.DH || type === TokenType.DL) {
-      const lastToken = tokens[tokens.length - 1];
-      if (!lastToken || !DICE_CONTEXT_TOKENS.has(lastToken.type)) {
-        continue; // Not in dice context — fall through to single-char "d"
-      }
-    }
-
-    // "r" alone could appear in contexts where it's not a reroll modifier.
-    // Only match r/ro as keywords after dice context.
-    if (type === TokenType.R || type === TokenType.RO) {
-      const lastToken = tokens[tokens.length - 1];
-      if (!lastToken || !DICE_CONTEXT_TOKENS.has(lastToken.type)) {
-        continue;
-      }
-    }
-
-    // cs/cf/sa/sd/min/max are only valid after dice context
-    if (
-      type === TokenType.CS ||
-      type === TokenType.CF ||
-      type === TokenType.SA ||
-      type === TokenType.SD ||
-      type === TokenType.MIN ||
-      type === TokenType.MAX
-    ) {
-      const lastToken = tokens[tokens.length - 1];
-      if (!lastToken || !DICE_CONTEXT_TOKENS.has(lastToken.type)) {
-        continue;
-      }
+    // Modifier keywords are only valid in dice context (longest-match prefix
+    // scan without word-boundary rejection so chained modifiers like
+    // `1d20cscf`, `4d6khsa`, and `2d6rsa` tokenize cleanly).
+    const lastToken = tokens[tokens.length - 1];
+    if (!lastToken || !DICE_CONTEXT_TOKENS.has(lastToken.type)) {
+      continue;
     }
 
     return { type, length: keyword.length };

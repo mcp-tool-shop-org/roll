@@ -370,6 +370,9 @@ export function stageMinMax(dice: PipelineDie[], mods: DiceModifier[]): void {
 
   for (const mod of minMods) {
     const floor = mod.value!;
+    if (!Number.isFinite(floor)) {
+      throw new ParseError("Arithmetic overflow", 0);
+    }
     for (const die of dice) {
       if (die.kept && die.value < floor) {
         die.value = floor;
@@ -379,6 +382,9 @@ export function stageMinMax(dice: PipelineDie[], mods: DiceModifier[]): void {
 
   for (const mod of maxMods) {
     const ceiling = mod.value!;
+    if (!Number.isFinite(ceiling)) {
+      throw new ParseError("Arithmetic overflow", 0);
+    }
     for (const die of dice) {
       if (die.kept && die.value > ceiling) {
         die.value = ceiling;

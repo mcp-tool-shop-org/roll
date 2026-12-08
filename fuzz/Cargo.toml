@@ -1,0 +1,28 @@
+[package]
+name = "roll-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+roll-core = { path = "../crates/roll-core" }
+
+[[bin]]
+name = "fuzz_parse_eval"
+path = "fuzz_targets/fuzz_parse_eval.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_receipt_verify"
+path = "fuzz_targets/fuzz_receipt_verify.rs"
+test = false
+doc = false
+bench = false

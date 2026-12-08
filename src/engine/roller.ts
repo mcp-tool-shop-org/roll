@@ -114,6 +114,13 @@ function buildExpression(node: DiceNode): string {
   return expr;
 }
 
+function checkedFinite(value: number): number {
+  if (!Number.isFinite(value)) {
+    throw new ParseError("Arithmetic overflow", 0);
+  }
+  return value === 0 ? 0 : value;
+}
+
 function rollDiceGroup(node: DiceNode, rng: RngFn): DiceGroupResult {
   const resultMode = node.resultMode ?? "sum";
 
@@ -128,7 +135,7 @@ function rollDiceGroup(node: DiceNode, rng: RngFn): DiceGroupResult {
   return {
     expression: buildExpression(node),
     dice: pipeline.dice.map(pipelineDieToDieResult),
-    total: pipeline.total,
+    total: checkedFinite(pipeline.total),
     resultMode: pipeline.resultMode,
   };
 }
@@ -139,7 +146,7 @@ export function evaluate(ast: ASTNode, rng: RngFn = cryptoRng): RollResult {
   function walk(node: ASTNode): number {
     switch (node.type) {
       case "number":
-        return node.value;
+        return checkedFinite(node.value);
 
       case "dice": {
         const group = rollDiceGroup(node, rng);
@@ -152,11 +159,11 @@ export function evaluate(ast: ASTNode, rng: RngFn = cryptoRng): RollResult {
         const right = walk(node.right);
         switch (node.op) {
           case "+":
-            return left + right;
+            return checkedFinite(left + right);
           case "-":
-            return left - right;
+            return checkedFinite(left - right);
           case "*":
-            return left * right;
+            return checkedFinite(left * right);
           case "/":
             // Division by zero is a malformed expression — surface a clear
             // structured error rather than silently returning 0, which masks
@@ -164,13 +171,13 @@ export function evaluate(ast: ASTNode, rng: RngFn = cryptoRng): RollResult {
             if (right === 0) {
               throw new ParseError("Division by zero", 0);
             }
-            return Math.floor(left / right);
+            return checkedFinite(Math.floor(left / right));
         }
         break;
       }
 
       case "unary_minus":
-        return -walk(node.operand);
+        return checkedFinite(-walk(node.operand));
     }
     return 0;
   }

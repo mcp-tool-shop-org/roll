@@ -294,6 +294,13 @@ function singleDieWithReroll(
   return dist;
 }
 
+function checkedFinite(value: number): number {
+  if (!Number.isFinite(value)) {
+    throw new ParseError("Arithmetic overflow", 0);
+  }
+  return value === 0 ? 0 : value;
+}
+
 /** Single-die distribution after min/max clamping (Stage 3).
  *  Mirrors stageMinMax in src/engine/pipeline.ts: runs all "min" modifiers
  *  first, then all "max" modifiers. */
@@ -305,7 +312,7 @@ function singleDieWithMinMax(baseDist: Distribution, mods: DiceModifier[]): Dist
 
   for (const mod of minMods) {
     if (mod.value === undefined) continue;
-    const floor = mod.value;
+    const floor = checkedFinite(mod.value);
     const newDist: Distribution = new Map();
     let piledMass = 0;
     for (const [v, p] of dist) {
@@ -323,7 +330,7 @@ function singleDieWithMinMax(baseDist: Distribution, mods: DiceModifier[]): Dist
 
   for (const mod of maxMods) {
     if (mod.value === undefined) continue;
-    const ceiling = mod.value;
+    const ceiling = checkedFinite(mod.value);
     const newDist: Distribution = new Map();
     let piledMass = 0;
     for (const [v, p] of dist) {
@@ -390,7 +397,7 @@ function convolve(a: Distribution, b: Distribution): Distribution {
     if (pa <= 0) continue;
     for (const [vb, pb] of b) {
       if (pb <= 0) continue;
-      const sum = (va + vb) || 0;
+      const sum = checkedFinite(va + vb);
       const prod = pa * pb || Number.MIN_VALUE;
       result.set(sum, (result.get(sum) ?? 0) + prod);
     }
@@ -633,7 +640,7 @@ function successCountDistribution(
 function shiftDistribution(dist: Distribution, offset: number): Distribution {
   const result: Distribution = new Map();
   for (const [v, p] of dist) {
-    const shifted = (v + offset) || 0;
+    const shifted = checkedFinite(v + offset);
     result.set(shifted, (result.get(shifted) ?? 0) + p);
   }
   return result;
@@ -642,7 +649,7 @@ function shiftDistribution(dist: Distribution, offset: number): Distribution {
 function scaleDistribution(dist: Distribution, factor: number): Distribution {
   const result: Distribution = new Map();
   for (const [v, p] of dist) {
-    const scaled = (v * factor) || 0;
+    const scaled = checkedFinite(v * factor);
     result.set(scaled, (result.get(scaled) ?? 0) + p);
   }
   return result;
@@ -654,7 +661,7 @@ function divideDistribution(dist: Distribution, divisor: number): Distribution {
   }
   const result: Distribution = new Map();
   for (const [v, p] of dist) {
-    const divided = Math.floor(v / divisor) || 0;
+    const divided = checkedFinite(Math.floor(v / divisor));
     result.set(divided, (result.get(divided) ?? 0) + p);
   }
   return result;
@@ -675,7 +682,7 @@ function divideDistributions(a: Distribution, b: Distribution): Distribution {
     if (pa <= 0) continue;
     for (const [vb, pb] of b) {
       if (pb <= 0) continue;
-      const divided = Math.floor(va / vb) || 0;
+      const divided = checkedFinite(Math.floor(va / vb));
       const prod = pa * pb || Number.MIN_VALUE;
       result.set(divided, (result.get(divided) ?? 0) + prod);
     }
@@ -785,7 +792,7 @@ function mergeCaps(target: ModelledCaps, source: ModelledCaps): void {
 function tryExact(node: ASTNode, caps: ModelledCaps): Distribution | null {
   switch (node.type) {
     case "number":
-      return new Map([[node.value, 1]]);
+      return new Map([[checkedFinite(node.value), 1]]);
 
     case "dice": {
       // P-CORE-002: route by an EXHAUSTIVE classification of each modifier kind,
