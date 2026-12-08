@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [2.1.6] - 2026-12-08
+
+- security: OpenSSF Scorecard hardening, SHA-pinned workflows, Dependabot config, SLSA provenance attestation, and keyless Cosign release signing (#36, #37)
+- security/deps: bump `serde_json` pin to `1.0.157` (RUSTSEC-2026-0649/0650) and test on Node 22 & 24 LTS (#35, #36)
+- test/fuzz: add dual-language fuzz targets (`fuzz/`, `tests/fuzz.test.ts`) and corpus verification (#37)
+- docs: add `CONTRIBUTING.md`, update `SECURITY.md`, and add OpenSSF Best Practices passing badge (#37, #38)
+
 ## [2.1.5] - 2026-12-06
 
 - fix(mcp): add behavior-accurate 4-hint ToolAnnotations across all 6 dice tools (#33)
