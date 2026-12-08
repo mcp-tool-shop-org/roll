@@ -32,3 +32,7 @@ boundaries:
     globs:
       - tests/**
     role: test
+  - name: fuzz
+    globs:
+      - fuzz/**
+    role: code

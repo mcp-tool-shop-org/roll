@@ -60,9 +60,10 @@ export function computeStats(dist: Distribution): DistributionStats {
   // Standard deviation
   let variance = 0;
   for (const [v, p] of entries) {
+    if (v === mean) continue;
     variance += p * (v - mean) ** 2;
   }
-  const stddev = Math.sqrt(variance);
+  const stddev = Number.isFinite(variance) ? Math.sqrt(Math.max(0, variance)) : 0;
 
   // Percentiles via cumulative distribution (on normalized mass).
   const percentileKeys = [10, 25, 50, 75, 90, 95];
@@ -102,6 +103,7 @@ export function computeStats(dist: Distribution): DistributionStats {
       entropy -= p * Math.log2(p);
     }
   }
+  entropy = entropy > 0 ? entropy : 0;
 
   return { min, max, mean, median, mode, stddev, percentiles, entropy };
 }
@@ -200,6 +202,7 @@ export function targetForProbability(
 ): number {
   const sorted = [...dist.entries()].sort((a, b) => a[0] - b[0]);
   if (sorted.length === 0) return 0;
+  if (!Number.isFinite(p)) return sorted[0]![0];
 
   if (direction === "atMost") {
     // Smallest T with P(X <= T) >= p: first value whose cumulative mass clears p.

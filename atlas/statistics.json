@@ -48,7 +48,7 @@
       "cohesionDropped": false,
       "confidence": "low",
       "highWater": null,
-      "name": "roll-cli",
+      "name": "fuzz",
       "qualifyingSourceCommits": 1,
       "rebaseline": null
     },
@@ -58,7 +58,24 @@
         "collapsed": false,
         "confidence": "low",
         "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "roll-cli",
+      "qualifyingSourceCommits": 2,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
         "importsOnly": [
+          "fuzz",
           "roll-cli"
         ]
       },
@@ -67,7 +84,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "roll-core",
-      "qualifyingSourceCommits": 9,
+      "qualifyingSourceCommits": 11,
       "rebaseline": null
     },
     {
@@ -117,7 +134,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 19,
+      "qualifyingSourceCommits": 20,
       "rebaseline": null
     },
     {
@@ -133,7 +150,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 20,
+      "qualifyingSourceCommits": 21,
       "rebaseline": null
     }
   ],
@@ -146,14 +163,29 @@
         "path": ".gitattributes"
       },
       {
-        "commits": 22,
-        "lines": 458,
+        "commits": 1,
+        "lines": 25,
+        "path": ".github/dependabot.yml"
+      },
+      {
+        "commits": 24,
+        "lines": 480,
         "path": ".github/workflows/ci.yml"
       },
       {
         "commits": 1,
-        "lines": 107,
+        "lines": 16,
+        "path": ".github/workflows/pages.yml"
+      },
+      {
+        "commits": 2,
+        "lines": 364,
         "path": ".github/workflows/release.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 57,
+        "path": ".github/workflows/scorecard.yml"
       },
       {
         "commits": 4,
@@ -166,13 +198,18 @@
         "path": "CHANGELOG.md"
       },
       {
-        "commits": 3,
-        "lines": 1467,
+        "commits": 1,
+        "lines": 61,
+        "path": "CONTRIBUTING.md"
+      },
+      {
+        "commits": 4,
+        "lines": 1471,
         "path": "Cargo.lock"
       },
       {
-        "commits": 3,
-        "lines": 78,
+        "commits": 4,
+        "lines": 80,
         "path": "Cargo.toml"
       },
       {
@@ -201,8 +238,8 @@
         "path": "README.ja.md"
       },
       {
-        "commits": 7,
-        "lines": 107,
+        "commits": 8,
+        "lines": 108,
         "path": "README.md"
       },
       {
@@ -221,8 +258,8 @@
         "path": "SCORECARD.md"
       },
       {
-        "commits": 2,
-        "lines": 10,
+        "commits": 3,
+        "lines": 47,
         "path": "SECURITY.md"
       },
       {
@@ -231,8 +268,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 18,
-        "lines": 536,
+        "commits": 19,
+        "lines": 542,
         "path": "atlas/README.md"
       },
       {
@@ -241,18 +278,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 18,
-        "lines": 2213,
+        "commits": 19,
+        "lines": 2225,
         "path": "atlas/page.json"
       },
       {
-        "commits": 18,
-        "lines": 4323,
+        "commits": 19,
+        "lines": 4455,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 18,
-        "lines": 24728,
+        "commits": 19,
+        "lines": 24790,
         "path": "atlas/structure.json"
       },
       {
@@ -361,6 +398,11 @@
         "path": "crates/roll-core/tests/draw_budget.rs"
       },
       {
+        "commits": 1,
+        "lines": 192,
+        "path": "crates/roll-core/tests/fuzz_corpus.rs"
+      },
+      {
         "commits": 7,
         "lines": 1801,
         "path": "crates/roll-core/tests/grammar_and_eval.rs"
@@ -421,13 +463,28 @@
         "path": "fixtures/conformance/v3/MANIFEST.sha256"
       },
       {
-        "commits": 14,
-        "lines": 3644,
+        "commits": 1,
+        "lines": 28,
+        "path": "fuzz/Cargo.toml"
+      },
+      {
+        "commits": 1,
+        "lines": 30,
+        "path": "fuzz/fuzz_targets/fuzz_parse_eval.rs"
+      },
+      {
+        "commits": 1,
+        "lines": 17,
+        "path": "fuzz/fuzz_targets/fuzz_receipt_verify.rs"
+      },
+      {
+        "commits": 15,
+        "lines": 3685,
         "path": "package-lock.json"
       },
       {
-        "commits": 14,
-        "lines": 35,
+        "commits": 15,
+        "lines": 36,
         "path": "package.json"
       },
       {
@@ -481,8 +538,8 @@
         "path": "site/src/site-config.ts"
       },
       {
-        "commits": 11,
-        "lines": 2038,
+        "commits": 12,
+        "lines": 2061,
         "path": "src/analyze/distribution.ts"
       },
       {
@@ -491,8 +548,8 @@
         "path": "src/analyze/montecarlo.ts"
       },
       {
-        "commits": 3,
-        "lines": 164,
+        "commits": 4,
+        "lines": 169,
         "path": "src/analyze/stats.ts"
       },
       {
@@ -536,8 +593,8 @@
         "path": "src/display/histogram.ts"
       },
       {
-        "commits": 7,
-        "lines": 1202,
+        "commits": 8,
+        "lines": 1208,
         "path": "src/engine/pipeline.ts"
       },
       {
@@ -546,8 +603,8 @@
         "path": "src/engine/random.ts"
       },
       {
-        "commits": 2,
-        "lines": 43,
+        "commits": 3,
+        "lines": 64,
         "path": "src/engine/roller.ts"
       },
       {
@@ -561,8 +618,8 @@
         "path": "src/index.ts"
       },
       {
-        "commits": 2,
-        "lines": 12,
+        "commits": 3,
+        "lines": 21,
         "path": "src/loot/table.ts"
       },
       {
@@ -576,8 +633,8 @@
         "path": "src/mcp/tools.ts"
       },
       {
-        "commits": 1,
-        "lines": 11,
+        "commits": 2,
+        "lines": 55,
         "path": "src/parser/lexer.ts"
       },
       {
@@ -596,13 +653,13 @@
         "path": "src/tables/conditions.ts"
       },
       {
-        "commits": 3,
-        "lines": 121,
+        "commits": 4,
+        "lines": 129,
         "path": "src/tables/engine.ts"
       },
       {
-        "commits": 1,
-        "lines": 27,
+        "commits": 2,
+        "lines": 31,
         "path": "src/tables/validate.ts"
       },
       {
@@ -692,6 +749,11 @@
       },
       {
         "commits": 1,
+        "lines": 302,
+        "path": "tests/fuzz.test.ts"
+      },
+      {
+        "commits": 1,
         "lines": 52,
         "path": "tests/index.test.ts"
       },
@@ -741,9 +803,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-06T12:13:32.614Z",
+  "generatedAt": "2026-12-08T18:29:28.980Z",
   "generatedFrom": {
-    "commit": "a3af38065eadfcd2cea6765d5a726c33f84263c7"
+    "commit": "fd397854dd4defffaaf7e6b4ff9d693f8598bb8d"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -757,86 +819,86 @@
     {
       "a": "README.md",
       "b": "src/bin.ts",
-      "either": 9,
+      "either": 10,
       "shared": 5,
-      "strength": 0.555556
+      "strength": 0.5
     },
     {
       "a": "README.md",
       "b": "src/bridge/handler.ts",
-      "either": 7,
-      "shared": 5,
-      "strength": 0.714286
-    },
-    {
-      "a": "README.md",
-      "b": "src/display/format.ts",
-      "either": 7,
-      "shared": 4,
-      "strength": 0.571429
-    },
-    {
-      "a": "README.md",
-      "b": "src/mcp/server.ts",
       "either": 8,
       "shared": 5,
       "strength": 0.625
     },
     {
       "a": "README.md",
-      "b": "src/mcp/tools.ts",
-      "either": 7,
+      "b": "src/display/format.ts",
+      "either": 8,
       "shared": 4,
-      "strength": 0.571429
+      "strength": 0.5
+    },
+    {
+      "a": "README.md",
+      "b": "src/mcp/server.ts",
+      "either": 9,
+      "shared": 5,
+      "strength": 0.555556
+    },
+    {
+      "a": "README.md",
+      "b": "src/mcp/tools.ts",
+      "either": 8,
+      "shared": 4,
+      "strength": 0.5
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 11,
-      "shared": 11,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 11,
-      "shared": 11,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 11,
-      "shared": 11,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 11,
-      "shared": 11,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 11,
-      "shared": 11,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 11,
-      "shared": 11,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "crates/roll-core/src/analyze.rs",
       "b": "crates/roll-core/src/lib.rs",
-      "either": 9,
+      "either": 10,
       "shared": 6,
-      "strength": 0.666667
+      "strength": 0.6
     },
     {
       "a": "crates/roll-core/src/analyze.rs",
@@ -848,65 +910,170 @@
     {
       "a": "crates/roll-core/src/analyze.rs",
       "b": "crates/roll-core/tests/properties.rs",
-      "either": 9,
+      "either": 10,
       "shared": 5,
-      "strength": 0.555556
+      "strength": 0.5
+    },
+    {
+      "a": "crates/roll-core/src/ast.rs",
+      "b": "crates/roll-core/src/conformance.rs",
+      "either": 6,
+      "shared": 5,
+      "strength": 0.833333
     },
     {
       "a": "crates/roll-core/src/ast.rs",
       "b": "crates/roll-core/src/error.rs",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "crates/roll-core/src/ast.rs",
       "b": "crates/roll-core/src/lib.rs",
-      "either": 7,
-      "shared": 5,
-      "strength": 0.714286
+      "either": 8,
+      "shared": 6,
+      "strength": 0.75
     },
     {
       "a": "crates/roll-core/src/ast.rs",
-      "b": "crates/roll-core/tests/properties.rs",
-      "either": 6,
-      "shared": 5,
-      "strength": 0.833333
-    },
-    {
-      "a": "crates/roll-core/src/error.rs",
-      "b": "crates/roll-core/src/lib.rs",
-      "either": 7,
-      "shared": 5,
-      "strength": 0.714286
-    },
-    {
-      "a": "crates/roll-core/src/error.rs",
-      "b": "crates/roll-core/tests/properties.rs",
-      "either": 6,
-      "shared": 5,
-      "strength": 0.833333
-    },
-    {
-      "a": "crates/roll-core/src/lib.rs",
-      "b": "crates/roll-core/tests/analyzer.rs",
-      "either": 9,
-      "shared": 5,
-      "strength": 0.555556
-    },
-    {
-      "a": "crates/roll-core/src/lib.rs",
       "b": "crates/roll-core/tests/properties.rs",
       "either": 7,
       "shared": 6,
       "strength": 0.857143
     },
     {
+      "a": "crates/roll-core/src/ast.rs",
+      "b": "crates/roll-core/tests/reproducibility.rs",
+      "either": 7,
+      "shared": 4,
+      "strength": 0.571429
+    },
+    {
+      "a": "crates/roll-core/src/ast.rs",
+      "b": "fixtures/conformance/v3/MANIFEST.sha256",
+      "either": 7,
+      "shared": 4,
+      "strength": 0.571429
+    },
+    {
+      "a": "crates/roll-core/src/conformance.rs",
+      "b": "crates/roll-core/src/error.rs",
+      "either": 6,
+      "shared": 5,
+      "strength": 0.833333
+    },
+    {
+      "a": "crates/roll-core/src/conformance.rs",
+      "b": "crates/roll-core/src/lib.rs",
+      "either": 8,
+      "shared": 5,
+      "strength": 0.625
+    },
+    {
+      "a": "crates/roll-core/src/conformance.rs",
+      "b": "crates/roll-core/tests/properties.rs",
+      "either": 7,
+      "shared": 5,
+      "strength": 0.714286
+    },
+    {
+      "a": "crates/roll-core/src/conformance.rs",
+      "b": "crates/roll-core/tests/reproducibility.rs",
+      "either": 6,
+      "shared": 4,
+      "strength": 0.666667
+    },
+    {
+      "a": "crates/roll-core/src/conformance.rs",
+      "b": "fixtures/conformance/v3/MANIFEST.sha256",
+      "either": 6,
+      "shared": 4,
+      "strength": 0.666667
+    },
+    {
+      "a": "crates/roll-core/src/error.rs",
+      "b": "crates/roll-core/src/lib.rs",
+      "either": 8,
+      "shared": 6,
+      "strength": 0.75
+    },
+    {
+      "a": "crates/roll-core/src/error.rs",
+      "b": "crates/roll-core/tests/properties.rs",
+      "either": 7,
+      "shared": 6,
+      "strength": 0.857143
+    },
+    {
+      "a": "crates/roll-core/src/error.rs",
+      "b": "crates/roll-core/tests/reproducibility.rs",
+      "either": 7,
+      "shared": 4,
+      "strength": 0.571429
+    },
+    {
+      "a": "crates/roll-core/src/error.rs",
+      "b": "fixtures/conformance/v3/MANIFEST.sha256",
+      "either": 7,
+      "shared": 4,
+      "strength": 0.571429
+    },
+    {
+      "a": "crates/roll-core/src/lib.rs",
+      "b": "crates/roll-core/tests/analyzer.rs",
+      "either": 10,
+      "shared": 5,
+      "strength": 0.5
+    },
+    {
+      "a": "crates/roll-core/src/lib.rs",
+      "b": "crates/roll-core/tests/properties.rs",
+      "either": 8,
+      "shared": 7,
+      "strength": 0.875
+    },
+    {
+      "a": "crates/roll-core/src/lib.rs",
+      "b": "crates/roll-core/tests/reproducibility.rs",
+      "either": 8,
+      "shared": 5,
+      "strength": 0.625
+    },
+    {
+      "a": "crates/roll-core/src/lib.rs",
+      "b": "fixtures/conformance/v3/MANIFEST.sha256",
+      "either": 8,
+      "shared": 5,
+      "strength": 0.625
+    },
+    {
+      "a": "crates/roll-core/tests/properties.rs",
+      "b": "crates/roll-core/tests/reproducibility.rs",
+      "either": 7,
+      "shared": 5,
+      "strength": 0.714286
+    },
+    {
+      "a": "crates/roll-core/tests/properties.rs",
+      "b": "fixtures/conformance/v3/MANIFEST.sha256",
+      "either": 7,
+      "shared": 5,
+      "strength": 0.714286
+    },
+    {
+      "a": "crates/roll-core/tests/reproducibility.rs",
+      "b": "fixtures/conformance/v3/MANIFEST.sha256",
+      "either": 5,
+      "shared": 5,
+      "strength": 1
+    },
+    {
       "a": "package-lock.json",
       "b": "package.json",
-      "either": 13,
-      "shared": 8,
-      "strength": 0.615385
+      "either": 14,
+      "shared": 9,
+      "strength": 0.642857
     },
     {
       "a": "src/bin.ts",
@@ -973,7 +1140,7 @@
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 33.5,
+    "appliedChangesetLimit": 35.5,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -982,16 +1149,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-06T02:46:09-05:00",
-    "inScopeFiles": 134,
+    "headDate": "2026-12-08T13:23:25-05:00",
+    "inScopeFiles": 142,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 58,
+    "qualifyingCommits": 62,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-09T07:46:09.000Z",
+    "since": "2026-06-11T18:23:25.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

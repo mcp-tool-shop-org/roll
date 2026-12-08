@@ -48,8 +48,11 @@ export function rollLootTable(
   }
 
   // Calculate total weight
-  const totalWeight = table.items.reduce((sum, item) => sum + item.weight, 0);
-  if (totalWeight <= 0) {
+  const totalWeight = table.items.reduce(
+    (sum, item) => sum + (Number.isFinite(item.weight) && item.weight > 0 ? item.weight : 0),
+    0,
+  );
+  if (!Number.isFinite(totalWeight) || totalWeight <= 0) {
     throw new Error(`Loot table "${table.table}" has no valid items`);
   }
 
@@ -123,7 +126,7 @@ export function validateLootTables(tables: LootTable[]): string[] {
       if (!item.name && !item.table) {
         errors.push(`Item in "${table.table}" has no name or table reference`);
       }
-      if (item.weight <= 0) {
+      if (!Number.isFinite(item.weight) || item.weight <= 0) {
         errors.push(`Item "${item.name}" in "${table.table}" has invalid weight`);
       }
       if (item.table && !tableNames.has(item.table)) {

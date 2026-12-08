@@ -22,8 +22,8 @@ export function validateGameTables(collection: GameTableCollection): string[] {
         errors.push(`Entry in "${table.table}" has no name or table reference`);
       }
 
-      // Weight must be positive
-      if (entry.weight <= 0) {
+      // Weight must be finite and positive
+      if (!Number.isFinite(entry.weight) || entry.weight <= 0) {
         errors.push(`Entry "${entry.name}" in "${table.table}" has invalid weight: ${entry.weight}`);
       }
 

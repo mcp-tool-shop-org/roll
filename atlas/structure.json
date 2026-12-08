@@ -9,16 +9,24 @@
       "externals": 0,
       "files": [
         {
-          "hash": "bd871366244a5138d13fe6e3d6a969a04da0394d030ff411f801a86d8b2e6851",
+          "hash": "588494b17bf99939c3fd39af5b4f59dd1e571a5a731984e3ef4316806d1c0479",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "25b8f36a251e36c77bc1897cba332f78fd851060b5c18f57ec1fe23a1cb715b3",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "93dc62c74dfddae3a1dc3291b236a3e266cc0f9963100f2967357b3f3833b310",
+          "hash": "70681d8b153dc6c9c563100e53c8d777be7f303e824f206d930ce95ea056288e",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "f036c10b7860f01b02d3725519461691a520cacdfebfced7b1c077e237eb2cac",
+          "hash": "28dc1ed289e21627f743e1352b2127b1672e81987471391d808b71a127942113",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "039e18a13059065571cccbb2b6a639d68c074f7caf94c484d9b7c5efc7e02f5b",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -67,6 +75,46 @@
       "name": "fixtures",
       "origin": "authored",
       "role": "data",
+      "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [
+        "fuzz/fuzz_targets/fuzz_parse_eval.rs",
+        "fuzz/fuzz_targets/fuzz_receipt_verify.rs"
+      ],
+      "externals": 0,
+      "files": [
+        {
+          "hash": "b8b3109a727fa140a23519f37ecde550554de4f5773177683ab24dcbb9c85d37",
+          "path": "fuzz/Cargo.toml"
+        },
+        {
+          "hash": "09f1250b5b49645f0316963c94227b2cce6728c1f50ae56e36552cdd0c566303",
+          "importsFiles": [
+            "crates/roll-core/src/lib.rs"
+          ],
+          "path": "fuzz/fuzz_targets/fuzz_parse_eval.rs"
+        },
+        {
+          "hash": "5d44a510b512cad7ba6eb2189330e9ce81149b921c4606006c93b07e3a9cbcb9",
+          "importsFiles": [
+            "crates/roll-core/src/lib.rs"
+          ],
+          "path": "fuzz/fuzz_targets/fuzz_receipt_verify.rs"
+        }
+      ],
+      "globs": [
+        "fuzz/**"
+      ],
+      "importConfidence": "full",
+      "name": "fuzz",
+      "origin": "authored",
+      "role": "code",
       "testedBy": 0,
       "unresolvedSites": 0
     },
@@ -1194,6 +1242,20 @@
           "testsInside": true
         },
         {
+          "hash": "d82de0b4dc355e08d6c88eddce8836bf29c34b99d9d30f801d38c8b8d27f2f00",
+          "importOrder": [
+            "crates/roll-core/src/lib.rs",
+            "crates/roll-core/src/analyze.rs"
+          ],
+          "importsFiles": [
+            "crates/roll-core/src/analyze.rs",
+            "crates/roll-core/src/lib.rs"
+          ],
+          "library": "crates/roll-core/src/lib.rs",
+          "path": "crates/roll-core/tests/fuzz_corpus.rs",
+          "testsInside": true
+        },
+        {
           "hash": "483eac9de50715e7b05beb3e382c40e600f90bd2641e7f1ee20716a6ceec3ca1",
           "importOrder": [
             "crates/roll-core/src/lib.rs",
@@ -1280,7 +1342,7 @@
       "testRunners": [
         "cargo test"
       ],
-      "testedBy": 11,
+      "testedBy": 12,
       "unresolvedSites": 0
     },
     {
@@ -1304,11 +1366,15 @@
           "path": "CHANGELOG.md"
         },
         {
-          "hash": "57059b1b9bdaa317fe70b07c9846982221c61d9cbe58f74c8f2e1dbaf97966c9",
+          "hash": "bd4ab4e3cc0f4f8a9538f80d68bfc00cc5947e96bb9de73b5c65a09289e8b4f5",
+          "path": "CONTRIBUTING.md"
+        },
+        {
+          "hash": "eee5788a0bbe3c94cb17bde58d347e9eadea21fabc60236f43d1de155cbaaf58",
           "path": "Cargo.lock"
         },
         {
-          "hash": "eeabc9828c6e80ba146d0cb748f62b99e78617aef24fa10085a40fb084d1f760",
+          "hash": "5f5f3e9d4a37e395d16bf21a9f1a1baf48cff0c9d946271ac6d83dbb4a4461d4",
           "path": "Cargo.toml"
         },
         {
@@ -1336,7 +1402,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "e644776c67c238909af35c6f5adfcc51708e47785f8aec42fef53691698b47ed",
+          "hash": "e62052e822191271089c6e75d17fd23efaa8da5b4ddeb2fec1c7b40854868870",
           "path": "README.md"
         },
         {
@@ -1352,7 +1418,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "d0ce481e2678f3552b39db87db461b3cfd3f2d338eb87d9b0107055097d7a91a",
+          "hash": "bfd7901bb16f747737766c90f9b92aedef7260df9517679c01c65918f6ede52b",
           "path": "SECURITY.md"
         },
         {
@@ -1364,11 +1430,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "0df65e23c0a313cd0f6fbb7377bc2eec28b22a707abe46f4aab89c0f4656dfe7",
+          "hash": "c22607b723bc55b2322d17502713545ccfd169cae8305e5ef532b87eb91af305",
           "path": "package-lock.json"
         },
         {
-          "hash": "9ff0d5068d855257b2e93895cd1d86e64233d8621351abb7fb53c8691da9122a",
+          "hash": "a512b20451f4db6f099d45c67f1f7257bebf38c84dac4f09ac56b403e5658d95",
           "path": "package.json"
         },
         {
@@ -1730,82 +1796,87 @@
               "line": 87
             },
             {
-              "in": "convolve",
+              "in": "checkedFinite",
               "kind": "throw",
-              "line": 382
+              "line": 299
             },
             {
               "in": "convolve",
               "kind": "throw",
-              "line": 386
+              "line": 389
+            },
+            {
+              "in": "convolve",
+              "kind": "throw",
+              "line": 393
             },
             {
               "in": "singleExploding",
               "kind": "throw",
-              "line": 551
+              "line": 558
             },
             {
               "in": "divideDistribution",
               "kind": "throw",
-              "line": 653
+              "line": 660
             },
             {
               "in": "divideDistributions",
               "kind": "throw",
-              "line": 668
+              "line": 675
             },
             {
               "in": "divideDistributions",
               "kind": "throw",
-              "line": 671
+              "line": 678
             },
             {
               "in": "computeDistributionWithMethod",
               "kind": "throw",
-              "line": 737
+              "line": 744
             },
             {
               "in": "computeDistributionWithMethod",
               "kind": "catch",
-              "line": 751
+              "line": 758
             },
             {
               "in": "computeDistributionWithMethod",
               "kind": "throw",
-              "line": 755
+              "line": 762
             },
             {
               "in": "tryExact",
               "kind": "catch",
-              "line": 847
+              "line": 854
             },
             {
               "in": "tryExact",
               "kind": "throw",
-              "line": 852
+              "line": 859
             },
             {
               "in": "tryExact",
               "kind": "throw",
-              "line": 857
+              "line": 864
             },
             {
               "in": "tryExact",
               "kind": "catch",
-              "line": 865
+              "line": 872
             },
             {
               "in": "tryExact",
               "kind": "throw",
-              "line": 870
+              "line": 877
             },
             {
               "in": "tryExact",
               "kind": "throw",
-              "line": 875
+              "line": 882
             }
           ],
-          "hash": "c8613c7bd25e7e0b010bc32f54da48d8847d903ff79cdb1384c695190d8f5a3c",
+          "hash": "27a9e64b56b75c9fc0f71f17a6d862633b76607d73b473308d2fbb11fcafb552",
           "importsFiles": [
             "src/analyze/montecarlo.ts",
             "src/engine/pipeline.ts",
@@ -1896,7 +1967,7 @@
               "calls": [
                 {
                   "branch": "depth === node.count",
-                  "line": 458,
+                  "line": 465,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -1912,14 +1983,14 @@
             {
               "calls": [
                 {
-                  "line": 525,
+                  "line": 532,
                   "name": "countMatchingFaces",
                   "target": {
                     "file": "src/engine/pipeline.ts"
                   }
                 },
                 {
-                  "line": 568,
+                  "line": 575,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -1935,7 +2006,7 @@
             {
               "calls": [
                 {
-                  "line": 614,
+                  "line": 621,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -1984,7 +2055,7 @@
                 },
                 {
                   "branch": "hasKeepDrop",
-                  "line": 458,
+                  "line": 465,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -1993,7 +2064,7 @@
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 525,
+                  "line": 532,
                   "name": "countMatchingFaces",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2002,7 +2073,7 @@
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 568,
+                  "line": 575,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2011,7 +2082,7 @@
                 },
                 {
                   "branch": "isSuccessCount",
-                  "line": 614,
+                  "line": 621,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2019,7 +2090,7 @@
                   "via": "successCountDistribution"
                 },
                 {
-                  "line": 770,
+                  "line": 777,
                   "name": "monteCarloDistribution",
                   "target": {
                     "file": "src/analyze/montecarlo.ts"
@@ -2027,7 +2098,7 @@
                   "via": "computeDistributionWithMethod"
                 },
                 {
-                  "line": 770,
+                  "line": 777,
                   "name": "DEFAULT_MONTE_CARLO_SAMPLES",
                   "passed": true,
                   "target": {
@@ -2078,7 +2149,7 @@
                 },
                 {
                   "branch": "hasKeepDrop",
-                  "line": 458,
+                  "line": 465,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2087,7 +2158,7 @@
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 525,
+                  "line": 532,
                   "name": "countMatchingFaces",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2096,7 +2167,7 @@
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 568,
+                  "line": 575,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2105,7 +2176,7 @@
                 },
                 {
                   "branch": "isSuccessCount",
-                  "line": 614,
+                  "line": 621,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2113,14 +2184,14 @@
                   "via": "successCountDistribution"
                 },
                 {
-                  "line": 770,
+                  "line": 777,
                   "name": "monteCarloDistribution",
                   "target": {
                     "file": "src/analyze/montecarlo.ts"
                   }
                 },
                 {
-                  "line": 770,
+                  "line": 777,
                   "name": "DEFAULT_MONTE_CARLO_SAMPLES",
                   "passed": true,
                   "target": {
@@ -2162,7 +2233,7 @@
                 },
                 {
                   "branch": "hasKeepDrop",
-                  "line": 458,
+                  "line": 465,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2171,7 +2242,7 @@
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 525,
+                  "line": 532,
                   "name": "countMatchingFaces",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2180,7 +2251,7 @@
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 568,
+                  "line": 575,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2189,7 +2260,7 @@
                 },
                 {
                   "branch": "isSuccessCount",
-                  "line": 614,
+                  "line": 621,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2250,7 +2321,7 @@
             "survivalDistribution",
             "targetForProbability"
           ],
-          "hash": "5d978979d61569026e45fbf8fe0e3d44d8e4889d9e09b49c691a897185ab931c",
+          "hash": "3a69041df1534bfe1afdf133f427e9288b1f771ebaee619aff847ed195bd29f8",
           "importsFiles": [
             "src/analyze/distribution.ts"
           ],
@@ -2776,7 +2847,7 @@
                   "branch": "values.loot",
                   "inner": [
                     {
-                      "line": 133,
+                      "line": 136,
                       "name": "parse",
                       "target": {
                         "file": "src/parser/parser.ts"
@@ -2835,28 +2906,28 @@
                   "branch": "values.loot",
                   "inner": [
                     {
-                      "line": 89,
+                      "line": 92,
                       "name": "parse",
                       "target": {
                         "file": "src/parser/parser.ts"
                       }
                     },
                     {
-                      "line": 90,
+                      "line": 93,
                       "name": "evaluate",
                       "target": {
                         "file": "src/engine/roller.ts"
                       }
                     },
                     {
-                      "line": 97,
+                      "line": 100,
                       "name": "parse",
                       "target": {
                         "file": "src/parser/parser.ts"
                       }
                     },
                     {
-                      "line": 98,
+                      "line": 101,
                       "name": "evaluate",
                       "target": {
                         "file": "src/engine/roller.ts"
@@ -5136,32 +5207,42 @@
           ],
           "failurePaths": [
             {
-              "in": "stageExplode",
+              "in": "stageMinMax",
               "kind": "throw",
-              "line": 443
+              "line": 374
+            },
+            {
+              "in": "stageMinMax",
+              "kind": "throw",
+              "line": 386
             },
             {
               "in": "stageExplode",
               "kind": "throw",
-              "line": 454
+              "line": 449
             },
             {
               "in": "stageExplode",
               "kind": "throw",
-              "line": 480
+              "line": 460
             },
             {
               "in": "stageExplode",
               "kind": "throw",
-              "line": 503
+              "line": 486
             },
             {
               "in": "stageExplode",
               "kind": "throw",
-              "line": 531
+              "line": 509
+            },
+            {
+              "in": "stageExplode",
+              "kind": "throw",
+              "line": 537
             }
           ],
-          "hash": "23d431c1d812bbc6ea37055eab10bca4d013bef32d133e72f584f3a7e0e089f5",
+          "hash": "4f4dcc7d7e092db7806274344d202dde0d300951a1ac516f07439be82458b0eb",
           "importOrder": [
             "src/parser/ast.ts",
             "src/parser/parser.ts",
@@ -5197,12 +5278,17 @@
               "line": 109
             },
             {
+              "in": "checkedFinite",
+              "kind": "throw",
+              "line": 119
+            },
+            {
               "in": "walk",
               "kind": "throw",
-              "line": 165
+              "line": 172
             }
           ],
-          "hash": "4f7d834549e873f49a4656c274300d6586b4524a8ab369c40f0776dcd7d35be1",
+          "hash": "15f767a193a0b6c8b2a1687baf39d0f2c192e25a06662aeb16394d08189a755d",
           "importsFiles": [
             "src/engine/pipeline.ts",
             "src/engine/random.ts",
@@ -5214,7 +5300,7 @@
             {
               "calls": [
                 {
-                  "line": 120,
+                  "line": 127,
                   "name": "runPipeline",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -5229,7 +5315,7 @@
             {
               "calls": [
                 {
-                  "line": 120,
+                  "line": 127,
                   "name": "runPipeline",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -5365,7 +5451,7 @@
                     },
                     {
                       "branch": "hasKeepDrop",
-                      "line": 458,
+                      "line": 465,
                       "name": "matchesCompare",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -5374,7 +5460,7 @@
                     },
                     {
                       "branch": "hasExplosion",
-                      "line": 525,
+                      "line": 532,
                       "name": "countMatchingFaces",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -5383,7 +5469,7 @@
                     },
                     {
                       "branch": "hasExplosion",
-                      "line": 568,
+                      "line": 575,
                       "name": "matchesCompare",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -5392,7 +5478,7 @@
                     },
                     {
                       "branch": "isSuccessCount",
-                      "line": 614,
+                      "line": 621,
                       "name": "matchesCompare",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -5400,14 +5486,14 @@
                       "via": "successCountDistribution"
                     },
                     {
-                      "line": 770,
+                      "line": 777,
                       "name": "monteCarloDistribution",
                       "target": {
                         "file": "src/analyze/montecarlo.ts"
                       }
                     },
                     {
-                      "line": 770,
+                      "line": 777,
                       "name": "DEFAULT_MONTE_CARLO_SAMPLES",
                       "passed": true,
                       "target": {
@@ -5464,20 +5550,20 @@
             {
               "in": "rollLootTable",
               "kind": "throw",
-              "line": 53
+              "line": 56
             },
             {
               "in": "rollLootTable",
               "kind": "throw",
-              "line": 76
+              "line": 79
             },
             {
               "in": "validateLootTables",
               "kind": "catch",
-              "line": 133
+              "line": 136
             }
           ],
-          "hash": "01d23b44e0f8dbd486930fe513bdf3ac29407dfad6c9aaba72ccaa76383ba3fc",
+          "hash": "23d7ade85086b512321c22721c2be59ac877372c1200d76a3209dcad203b2c9a",
           "importsFiles": [
             "src/engine/random.ts",
             "src/engine/roller.ts",
@@ -5488,28 +5574,28 @@
             {
               "calls": [
                 {
-                  "line": 89,
+                  "line": 92,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 90,
+                  "line": 93,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
                   }
                 },
                 {
-                  "line": 97,
+                  "line": 100,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 98,
+                  "line": 101,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -5524,7 +5610,7 @@
             {
               "calls": [
                 {
-                  "line": 133,
+                  "line": 136,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6404,10 +6490,10 @@
             {
               "in": "tokenize",
               "kind": "throw",
-              "line": 230
+              "line": 198
             }
           ],
-          "hash": "cd170ab37cb66c462584eb5a7c04ade2c9aca459940c58962ed80a5c574d7d74",
+          "hash": "d0764ecf5493dd515df61d238e9a218024f270f86dba912f5af1fff3a896a93a",
           "importsFiles": [
             "src/parser/tokens.ts"
           ],
@@ -6697,10 +6783,10 @@
             {
               "in": "weightedSelect",
               "kind": "throw",
-              "line": 157
+              "line": 159
             }
           ],
-          "hash": "0baaf8545acec4df389e948c4211de77bee98aeceb1fe16769f3a5e3f91be3ed",
+          "hash": "8eeafffe985511bb5d89014f97980d77c027b689606ed7195adebc7289523c01",
           "importsFiles": [
             "src/engine/random.ts",
             "src/engine/roller.ts",
@@ -6721,7 +6807,7 @@
                   }
                 },
                 {
-                  "line": 200,
+                  "line": 202,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6729,7 +6815,7 @@
                   "via": "resolveEntry"
                 },
                 {
-                  "line": 201,
+                  "line": 203,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6737,7 +6823,7 @@
                   "via": "resolveEntry"
                 },
                 {
-                  "line": 208,
+                  "line": 210,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6745,7 +6831,7 @@
                   "via": "resolveEntry"
                 },
                 {
-                  "line": 209,
+                  "line": 211,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6753,7 +6839,7 @@
                   "via": "resolveEntry"
                 },
                 {
-                  "line": 217,
+                  "line": 219,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6761,7 +6847,7 @@
                   "via": "resolveEntry"
                 },
                 {
-                  "line": 218,
+                  "line": 220,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6796,7 +6882,7 @@
                       }
                     }
                   ],
-                  "line": 200,
+                  "line": 202,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6807,7 +6893,7 @@
                   "branch": "table.allowDuplicates",
                   "inner": [
                     {
-                      "line": 120,
+                      "line": 127,
                       "name": "runPipeline",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -6815,7 +6901,7 @@
                       "via": "rollDiceGroup"
                     }
                   ],
-                  "line": 201,
+                  "line": 203,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6833,7 +6919,7 @@
                       }
                     }
                   ],
-                  "line": 208,
+                  "line": 210,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6844,7 +6930,7 @@
                   "branch": "table.allowDuplicates",
                   "inner": [
                     {
-                      "line": 120,
+                      "line": 127,
                       "name": "runPipeline",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -6852,7 +6938,7 @@
                       "via": "rollDiceGroup"
                     }
                   ],
-                  "line": 209,
+                  "line": 211,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6870,7 +6956,7 @@
                       }
                     }
                   ],
-                  "line": 217,
+                  "line": 219,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6881,7 +6967,7 @@
                   "branch": "table.allowDuplicates",
                   "inner": [
                     {
-                      "line": 120,
+                      "line": 127,
                       "name": "runPipeline",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -6889,7 +6975,7 @@
                       "via": "rollDiceGroup"
                     }
                   ],
-                  "line": 218,
+                  "line": 220,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6912,42 +6998,42 @@
             {
               "calls": [
                 {
-                  "line": 200,
+                  "line": 202,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 201,
+                  "line": 203,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
                   }
                 },
                 {
-                  "line": 208,
+                  "line": 210,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 209,
+                  "line": 211,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
                   }
                 },
                 {
-                  "line": 217,
+                  "line": 219,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 218,
+                  "line": 220,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6976,7 +7062,7 @@
               "line": 53
             }
           ],
-          "hash": "b2d8960ec358c006b605128585eb6f4b3ab7331af578a5acadcc5c0a6e35d64d",
+          "hash": "9f908ef23b9feab5714ff36e28f600284a7bb2630d11029c36540bcf4785cfd7",
           "importOrder": [
             "src/tables/schema.ts",
             "src/parser/parser.ts"
@@ -7008,7 +7094,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 27,
+      "testedBy": 28,
       "unresolvedSites": 0
     },
     {
@@ -7766,6 +7852,63 @@
           "path": "tests/fixtures/treasure.json"
         },
         {
+          "hash": "96be959b91850464e5ae2028772f7240d79a682c0bf16c77aba2fffec2599a1a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/fast-check",
+              "specifier": "fast-check",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "src/index.ts",
+            "src/engine/roller.ts",
+            "src/parser/ast.ts"
+          ],
+          "importsFiles": [
+            "src/engine/roller.ts",
+            "src/index.ts",
+            "src/parser/ast.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/fast-check"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/fuzz.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "b98c7ed20f46e91d38f71e045c83d55c4c4be49302353df1b806dc87d637a118",
           "importNames": [
             {
@@ -8403,7 +8546,7 @@
         {
           "boundary": "roll-core",
           "depth": 0,
-          "files": 21
+          "files": 22
         },
         {
           "boundary": "src",
@@ -8413,7 +8556,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 27
+          "files": 28
         }
       ],
       "readers": [],
@@ -8506,7 +8649,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 27,
+          "files": 28,
           "job": "test",
           "runner": "vitest",
           "step": "5",
@@ -8516,7 +8659,7 @@
           ]
         },
         {
-          "files": 11,
+          "files": 12,
           "job": "rust",
           "runner": "cargo test",
           "step": "Test (native)"
@@ -8534,7 +8677,7 @@
           "step": "Test (native release analyzer bounds)"
         },
         {
-          "files": 11,
+          "files": 12,
           "job": "rust",
           "runner": "cargo test",
           "step": "Test (wasm32-wasip1)"
@@ -8726,19 +8869,7 @@
       "commands": [
         {
           "dir": "",
-          "job": "release",
-          "programs": [
-            "echo",
-            "mkdir",
-            "npm",
-            "popd",
-            "pushd"
-          ],
-          "step": "Install npm >=11.5 in a sandbox for OIDC trusted-publishing auth"
-        },
-        {
-          "dir": "",
-          "job": "release",
+          "job": "verify",
           "programs": [
             "echo"
           ],
@@ -8746,7 +8877,7 @@
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "verify",
           "programs": [
             "echo",
             "node"
@@ -8755,15 +8886,23 @@
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "verify",
           "programs": [
             "npm"
           ],
-          "step": "5"
+          "step": "Install dependencies"
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "Dependency audit"
+        },
+        {
+          "dir": "",
+          "job": "verify",
           "programs": [
             "npm"
           ],
@@ -8771,7 +8910,7 @@
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "verify",
           "programs": [
             "npm"
           ],
@@ -8779,15 +8918,37 @@
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "stage-draft",
           "programs": [
             "npm"
           ],
-          "step": "Publish to npm with provenance (OIDC trusted publisher, no token)"
+          "step": "Install dependencies & build"
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "stage-draft",
+          "programs": [
+            "cat",
+            "mkdir",
+            "npm",
+            "popd",
+            "pushd",
+            "sha256sum"
+          ],
+          "step": "Pack release tarball and checksums"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "cosign",
+            "ls"
+          ],
+          "step": "Keyless Cosign sign release artifacts (.sigstore.json)"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
           "programs": [
             "awk",
             "echo"
@@ -8796,19 +8957,86 @@
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "stage-draft",
+          "programs": [
+            "1",
+            "echo",
+            "gh"
+          ],
+          "step": "Create or update draft GitHub Release"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "sed"
+          ],
+          "step": "Strip _authToken from npmrc so OIDC can exchange"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "echo",
+            "node",
+            "npm"
+          ],
+          "step": "Verify bundled npm supports OIDC trusted publishing (>= 11.5.0)"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "npm"
+          ],
+          "step": "Install dependencies & build"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "1",
+            "echo",
+            "npm"
+          ],
+          "step": "Publish to npm with provenance (OIDC trusted publisher)"
+        },
+        {
+          "dir": "",
+          "job": "publish-release",
           "programs": [
             "gh"
           ],
-          "step": "Create GitHub Release"
+          "step": "Publish draft GitHub Release"
         }
       ],
       "elsewhere": [],
       "file": ".github/workflows/release.yml",
+      "gated": [
+        {
+          "jobs": [
+            "publish-npm",
+            "publish-release",
+            "stage-draft"
+          ],
+          "pushes": false,
+          "sends": [
+            "publishesTo:npm",
+            "packages:{\"dir\":\"\",\"name\":\"@mcptoolshop/roll\",\"registry\":\"npm\"}",
+            "releases"
+          ],
+          "stages": [],
+          "when": {
+            "inputs": {
+              "dry_run": false
+            }
+          }
+        }
+      ],
       "jobs": [
         {
           "basis": "declared",
-          "name": "release",
+          "name": "verify",
           "runsOn": [
             {
               "labels": [
@@ -8825,13 +9053,87 @@
             {
               "ranges": [
                 {
-                  "from": "22",
-                  "range": ">=22.0.0 <23.0.0-0"
+                  "from": "26.14.0",
+                  "range": "26.14.0"
                 }
               ],
               "step": "1",
               "uses": "actions/setup-node",
-              "version": "22"
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "stage-draft",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "26.14.0",
+                  "range": "26.14.0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-npm",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "26.14.0",
+                  "range": "26.14.0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-release",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
             }
           ]
         }
@@ -8839,20 +9141,22 @@
       "landings": [],
       "mentions": [
         {
-          "job": "release",
+          "job": "stage-draft",
           "path": "CHANGELOG.md"
         },
         {
-          "job": "release",
+          "job": "verify",
           "path": "package.json"
         },
         {
-          "job": "release",
+          "job": "verify",
           "path": "tsconfig.test.json"
         }
       ],
       "name": "Release",
       "permissions": [
+        "attestations:write",
+        "contents:read",
         "contents:write",
         "id-token:write"
       ],
@@ -8866,7 +9170,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 27
+          "files": 28
         }
       ],
       "readers": [],
@@ -8874,7 +9178,35 @@
         {
           "built": true,
           "directory": true,
-          "job": "release",
+          "job": "publish-npm",
+          "matched": true,
+          "path": "src/",
+          "runKind": "executes",
+          "via": "tsc tsconfig.json",
+          "when": {
+            "inputs": {
+              "dry_run": false
+            }
+          }
+        },
+        {
+          "built": true,
+          "directory": true,
+          "job": "stage-draft",
+          "matched": true,
+          "path": "src/",
+          "runKind": "executes",
+          "via": "tsc tsconfig.json",
+          "when": {
+            "inputs": {
+              "dry_run": false
+            }
+          }
+        },
+        {
+          "built": true,
+          "directory": true,
+          "job": "verify",
           "matched": true,
           "path": "src/",
           "runKind": "executes",
@@ -8882,7 +9214,7 @@
         },
         {
           "directory": true,
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "tests/",
           "runKind": "executes",
@@ -8890,34 +9222,27 @@
         }
       ],
       "runsCount": 2,
-      "secrets": [
-        "GITHUB_TOKEN"
-      ],
+      "secrets": [],
       "sends": {
+        "assets": [
+          "file:dist-tarballs/*",
+          "files"
+        ],
         "deploysPages": false,
         "dispatchesTo": [],
         "opensIssues": false,
         "opensIssuesOnFailure": false,
         "opensPullRequests": false,
-        "packages": [
-          {
-            "dir": "",
-            "name": "@mcptoolshop/roll",
-            "registry": "npm"
-          }
-        ],
-        "publishes": true,
-        "publishesTo": [
-          "npm"
-        ],
-        "releases": true
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
       },
       "stages": [],
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 27,
-          "job": "release",
+          "files": 28,
+          "job": "verify",
           "runner": "vitest",
           "step": "Verify (build + typecheck + test)",
           "through": [
@@ -8937,18 +9262,82 @@
           "event": "workflow_dispatch"
         }
       ],
-      "unresolvedExpressions": [
+      "uses": [
+        "actions/attest-build-provenance",
+        "actions/checkout",
+        "actions/setup-node",
+        "sigstore/cosign-installer"
+      ],
+      "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
         {
-          "adds": "words",
-          "job": "release",
-          "step": "Verify tag matches package.json version"
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "53 13 * * 3",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
         }
       ],
       "uses": [
         "actions/checkout",
-        "actions/setup-node"
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
       ],
-      "usesWorkflowToken": true
+      "usesWorkflowToken": false
     },
     {
       "checksCount": 0,
@@ -8981,6 +9370,110 @@
       "runs": [
         {
           "path": "crates/roll-cli/src/main.rs",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "unshipped": true,
+      "uses": [],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "fuzz/Cargo.toml",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "fuzz_parse_eval",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "roll-core",
+          "depth": 1,
+          "enters": {
+            "file": "crates/roll-core/src/lib.rs",
+            "from": "fuzz/fuzz_targets/fuzz_parse_eval.rs"
+          },
+          "files": 13
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "fuzz/fuzz_targets/fuzz_parse_eval.rs",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "unshipped": true,
+      "uses": [],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "fuzz/Cargo.toml",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "fuzz_receipt_verify",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "roll-core",
+          "depth": 1,
+          "enters": {
+            "file": "crates/roll-core/src/lib.rs",
+            "from": "fuzz/fuzz_targets/fuzz_receipt_verify.rs"
+          },
+          "files": 13
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "fuzz/fuzz_targets/fuzz_receipt_verify.rs",
           "runKind": "executes"
         }
       ],
@@ -9182,6 +9675,11 @@
   ],
   "edges": [
     {
+      "from": "fuzz",
+      "kind": "file",
+      "to": "roll-core"
+    },
+    {
       "from": "roll-cli",
       "kind": "file",
       "to": "roll-core"
@@ -9195,8 +9693,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a3af38065eadfcd2cea6765d5a726c33f84263c7",
-    "tracked": 129
+    "commit": "fd397854dd4defffaaf7e6b4ff9d693f8598bb8d",
+    "tracked": 137
   },
   "landings": [
     {
@@ -9242,6 +9740,11 @@
           "by": "crates/roll-cli/Cargo.toml",
           "call": "configuration",
           "confidence": "config"
+        },
+        {
+          "by": "fuzz/Cargo.toml",
+          "call": "configuration",
+          "confidence": "config"
         }
       ],
       "target": "crates/roll-core",
@@ -9249,6 +9752,11 @@
     },
     {
       "readers": [
+        {
+          "by": "CONTRIBUTING.md",
+          "call": "--",
+          "confidence": "text"
+        },
         {
           "by": "docs/spec/roll-3.0.md",
           "call": "--",
@@ -9262,6 +9770,11 @@
       "readers": [
         {
           "by": "CHANGELOG.md",
+          "call": "--out",
+          "confidence": "text"
+        },
+        {
+          "by": "CONTRIBUTING.md",
           "call": "--out",
           "confidence": "text"
         },
@@ -9343,6 +9856,28 @@
     {
       "readers": [
         {
+          "by": "fuzz/Cargo.toml",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "fuzz/fuzz_targets/fuzz_parse_eval.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "fuzz/Cargo.toml",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "fuzz/fuzz_targets/fuzz_receipt_verify.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": ".github/workflows/release.yml",
           "confidence": "config"
         },
@@ -9362,6 +9897,11 @@
     },
     {
       "readers": [
+        {
+          "by": "CONTRIBUTING.md",
+          "call": "--prefix",
+          "confidence": "text"
+        },
         {
           "by": "docs/spec/roll-3.0.md",
           "call": "--prefix",
@@ -9486,6 +10026,16 @@
       "field": "devDependencies",
       "kind": "registry",
       "manifest": "package.json",
+      "name": "fast-check",
+      "purl": "pkg:npm/fast-check",
+      "range": "^4.11.0",
+      "version": "4.11.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
       "name": "typescript",
       "purl": "pkg:npm/typescript",
       "range": "^5.7.0",
@@ -9569,7 +10119,7 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 40,
+  "testFiles": 42,
   "unassigned": [
     {
       "hash": "0de37781de3f444b1a3d017244f73f153a184bdbce4e9e3892355ea113f12305",

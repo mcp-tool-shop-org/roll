@@ -148,12 +148,14 @@ function weightedSelect(entries: TableEntry[], rng: RngFn): TableEntry {
   // bounds. Scaling preserves the relative proportions, so weighted selection
   // stays statistically correct (mirrors the V1 loot guard for totalWeight <= 0).
   const scale = weightScale(entries);
-  const weights = entries.map((e) => Math.round(e.weight * scale));
+  const weights = entries.map((e) =>
+    Number.isFinite(e.weight) && e.weight > 0 ? Math.round(e.weight * scale) : 0,
+  );
   const totalWeight = weights.reduce((sum, w) => sum + w, 0);
 
-  // Guard zero/negative totals (e.g. all weights 0) — mirror loot/table.ts so the
+  // Guard zero/negative/non-finite totals — mirror loot/table.ts so the
   // V2 engine raises a clear domain error instead of leaking a RangeError.
-  if (totalWeight <= 0) {
+  if (!Number.isFinite(totalWeight) || totalWeight <= 0 || !Number.isSafeInteger(totalWeight)) {
     throw new Error("Cannot select from entries with total weight <= 0");
   }
 

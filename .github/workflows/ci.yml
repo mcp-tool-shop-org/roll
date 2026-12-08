@@ -26,6 +26,8 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions: {}
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
@@ -33,6 +35,8 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       matrix:
         node-version: [22, 24]
@@ -42,6 +46,8 @@ jobs:
       COVERAGE_LEG: ${{ matrix.node-version == 22 && (github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: ${{ matrix.node-version }}
@@ -178,27 +184,27 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Check roll-core no_std + alloc
-        run: cargo check -p roll-core --no-default-features --target wasm32-unknown-unknown
+        run: cargo check -p roll-core --no-default-features --target wasm32-unknown-unknown --locked
       - name: Test (native)
-        run: cargo test --workspace < /dev/null
+        run: cargo test --workspace --locked < /dev/null
       # Built first, then run under a 2 GiB virtual-memory cap, so a runaway analysis fails the
       # step instead of exhausting the runner (#21 fix 1: an unbounded support-pass product once
       # took 27.7 GiB in 10 s).
       - name: Build (native release analyzer bounds)
-        run: cargo test --release -p roll-core --test analyzer --no-run < /dev/null
+        run: cargo test --release -p roll-core --test analyzer --no-run --locked < /dev/null
       - name: Test (native release analyzer bounds)
         run: |
           ulimit -v 2097152
-          cargo test --release -p roll-core --test analyzer < /dev/null
+          cargo test --release -p roll-core --test analyzer --locked < /dev/null
       - name: Test (wasm32-wasip1)
         env:
           CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime run --dir=.
-        run: cargo test --workspace --target wasm32-wasip1 < /dev/null
+        run: cargo test --workspace --target wasm32-wasip1 --locked < /dev/null
       - name: Regenerate conformance fixtures and check for drift
         run: |
-          cargo run -p roll-cli -- fixtures --out fixtures/conformance/v3/ < /dev/null
+          cargo run -p roll-cli --locked -- fixtures --out fixtures/conformance/v3/ < /dev/null
           git diff --exit-code -- fixtures/conformance/v3/
           test -z "$(git status --porcelain -- fixtures/conformance/v3/)"
       - name: Audit Cargo.lock
