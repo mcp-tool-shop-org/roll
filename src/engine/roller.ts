@@ -38,19 +38,32 @@ function pipelineDieToDieResult(d: PipelineDie): DieResult {
 function buildExpression(node: DiceNode): string {
   let expr = `${node.count}d${node.sides === "%" ? "%" : node.sides === "F" ? "F" : node.sides}`;
 
+  const appendPart = (part: string): void => {
+    // Separate adjacent `!` tokens when a bare `!` or `!!` precedes another
+    // explosion modifier so `!` + `!p` does not fuse into invalid `!!p` and
+    // `!` + `!` does not collapse into `!!`.
+    if (expr.endsWith("!") && part.startsWith("!")) {
+      expr += " ";
+    }
+    expr += part;
+  };
+
   for (const mod of node.modifiers) {
     switch (mod.kind) {
       case "explode":
-        expr += "!";
-        if (mod.compare) expr += `${mod.compare.operator}${mod.compare.value}`;
+        appendPart(
+          mod.compare ? `!${mod.compare.operator}${mod.compare.value}` : "!",
+        );
         break;
       case "compound":
-        expr += "!!";
-        if (mod.compare) expr += `${mod.compare.operator}${mod.compare.value}`;
+        appendPart(
+          mod.compare ? `!!${mod.compare.operator}${mod.compare.value}` : "!!",
+        );
         break;
       case "penetrate":
-        expr += "!p";
-        if (mod.compare) expr += `${mod.compare.operator}${mod.compare.value}`;
+        appendPart(
+          mod.compare ? `!p${mod.compare.operator}${mod.compare.value}` : "!p",
+        );
         break;
       case "reroll":
         expr += "r";

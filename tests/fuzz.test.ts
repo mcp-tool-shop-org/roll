@@ -44,6 +44,19 @@ const arbModifier = fc.oneof(
   fc.constant("sd"),
 );
 
+function joinModifiers(mods: string[]): string {
+  let out = "";
+  for (const mod of mods) {
+    // Bare `!` or `!!` followed immediately by `!`, `!!`, or `!p` fuses across
+    // the token boundary (e.g., `!` + `!p` -> `!!p` -> LexerError on `'p'`).
+    if (out.endsWith("!") && mod.startsWith("!")) {
+      out += " ";
+    }
+    out += mod;
+  }
+  return out;
+}
+
 const arbDiceAtom = fc
   .tuple(
     fc.integer({ min: 1, max: 6 }),
@@ -54,7 +67,7 @@ const arbDiceAtom = fc
     ),
     fc.array(arbModifier, { minLength: 0, maxLength: 3 }),
   )
-  .map(([count, sides, mods]) => `${count}d${sides}${mods.join("")}`);
+  .map(([count, sides, mods]) => `${count}d${sides}${joinModifiers(mods)}`);
 
 const arbExpr = fc.letrec((tie) => ({
   atom: fc.oneof(
