@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [2.1.7] - 2026-12-12
+
+- feat(browser): switch `cryptoRng` from `node:crypto` `randomInt` to unbiased rejection-sampled Web Crypto `globalThis.crypto.getRandomValues` and add `"sideEffects": false`, making `.`, `./tables`, and `./bridge` 100% browser-pure with zero `node:*` imports
+- test(browser): enforce transitive zero-`node:*` import purity across all library entrypoints
+
 ## [2.1.6] - 2026-12-08
 
 - security: OpenSSF Scorecard hardening, SHA-pinned workflows, Dependabot config, SLSA provenance attestation, and keyless Cosign release signing (#36, #37)
