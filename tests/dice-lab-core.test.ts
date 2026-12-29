@@ -5,7 +5,7 @@ import {
   buildHistogramBuckets,
   buildCliCommand,
   parseSeedInput,
-} from '../site/src/lib/dice-lab-core.js';
+} from '../site/src/lib/dice-lab-core.mjs';
 
 describe('dice-lab-core', () => {
   it('computes exact 4d6kh3 distribution and deterministic seeded roll', () => {

@@ -1563,9 +1563,9 @@
               "line": 14
             }
           ],
-          "hash": "e2830fcf8a3f41d401e1f60b88d5fd5cbba88ecddf39377809cdf31a801c1bab",
+          "hash": "a50862e9b7af9dcf871ddc4cc91716652889bbc8f2db58a5ede06c27ce4aba23",
           "importsFiles": [
-            "site/src/lib/dice-lab-core.ts"
+            "site/src/lib/dice-lab-core.mjs"
           ],
           "path": "site/src/components/DiceLab.astro"
         },
@@ -1631,6 +1631,13 @@
           "path": "site/src/content/docs/handbook/probability-engine.md"
         },
         {
+          "hash": "1d534b04948c74ba19e40fbe09b03d195978dfb97e3aafa7c3fed564d8292e24",
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "path": "site/src/lib/dice-lab-core.d.mts"
+        },
+        {
           "exports": [
             "buildCliCommand",
             "buildHistogramBuckets",
@@ -1644,29 +1651,29 @@
             {
               "in": "runOne",
               "kind": "throw",
-              "line": 165
+              "line": 85
             },
             {
               "in": "evaluateSingle",
               "kind": "catch",
-              "line": 192
+              "line": 112
             },
             {
               "in": "evaluateCompare",
               "kind": "catch",
-              "line": 209
+              "line": 125
             },
             {
               "in": "evaluateCompare",
               "kind": "catch",
-              "line": 216
+              "line": 132
             }
           ],
-          "hash": "8e731a367a93140a8a3f7979d9f59bdca653b02fccdc88fb0f0c5f8126f3f0cf",
+          "hash": "922eb6c888df049732ffe9c3dec60c6704d96c884c34a73aa0583716f9d83726",
           "importsFiles": [
             "src/index.ts"
           ],
-          "path": "site/src/lib/dice-lab-core.ts"
+          "path": "site/src/lib/dice-lab-core.mjs"
         },
         {
           "hash": "d99687f336c1d7a48565023a1731743e7c8b198b5a5f690ac0708d7e07281d7a",
@@ -7686,7 +7693,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "8f60bfebc95e1de20e523151fcedcb12c7c4664ef3a4f37e0aadbc5be827737e",
+          "hash": "1bdd5265968199e3355c4c653a3256f4d63d12817c44cd7f3a150fb00184facd",
           "importNames": [
             {
               "form": "import",
@@ -7708,7 +7715,7 @@
             }
           ],
           "importsFiles": [
-            "site/src/lib/dice-lab-core.ts"
+            "site/src/lib/dice-lab-core.mjs"
           ],
           "packages": [
             {
@@ -8722,7 +8729,7 @@
           "boundary": "site",
           "depth": 1,
           "enters": {
-            "file": "site/src/lib/dice-lab-core.ts",
+            "file": "site/src/lib/dice-lab-core.mjs",
             "from": "tests/dice-lab-core.test.ts"
           },
           "files": 1
@@ -8976,14 +8983,14 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 7
+          "files": 8
         },
         {
           "boundary": "src",
           "depth": 1,
           "enters": {
             "file": "src/index.ts",
-            "from": "site/src/lib/dice-lab-core.ts"
+            "from": "site/src/lib/dice-lab-core.d.mts"
           },
           "files": 19
         }
@@ -9355,7 +9362,7 @@
           "boundary": "site",
           "depth": 1,
           "enters": {
-            "file": "site/src/lib/dice-lab-core.ts",
+            "file": "site/src/lib/dice-lab-core.mjs",
             "from": "tests/dice-lab-core.test.ts"
           },
           "files": 1
@@ -9892,8 +9899,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "f6fdd13d362842b75d800025dfc5944aea8a5a77",
-    "tracked": 142
+    "commit": "673556aa8899a87723aa56f317c1d81a8086e2e6",
+    "tracked": 143
   },
   "landings": [
     {

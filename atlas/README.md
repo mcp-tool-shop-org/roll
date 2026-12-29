@@ -1,16 +1,14 @@
 # roll: how it works
 
-Mapped at 2026-12-29 from commit f6fdd13 by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit 673556a by Atlas 1.28.0.
 
 ## What this is
 
-9 parts, mostly TypeScript (62 files), Rust (27), Astro (2), CSS (2) and JavaScript (1). Work enters through 11 doors; the busiest is CI, which reaches 5 parts. It publishes to npm. It deploys a site to GitHub Pages. People run roll, roll-bridge and roll-mcp. People import @mcptoolshop/roll. fuzz_parse_eval, fuzz_receipt_verify and roll are commands built from crates/roll-cli and fuzz (nothing ships them).
+9 parts, mostly TypeScript (62 files), Rust (27), Astro (2), CSS (2) and JavaScript (2). Work enters through 11 doors; the busiest is CI, which reaches 5 parts. It publishes to npm. It deploys a site to GitHub Pages. People run roll, roll-bridge and roll-mcp. People import @mcptoolshop/roll. fuzz_parse_eval, fuzz_receipt_verify and roll are commands built from crates/roll-cli and fuzz (nothing ships them).
 
-## What changed since 2026-12-08 (fd39785)
+## What changed since 2026-12-29 (f6fdd13)
 
-- the site now imports src.
-- tests now imports the site.
-- 5 files added and 21 changed content, across 5 parts.
+Nothing structural changed since 2026-12-29; 2 files added, 1 removed and 2 changed content.
 
 ## What comes in
 
@@ -72,8 +70,8 @@ CI writes nothing this map can see.
 - **crates/roll-core/src/ast.rs** and **crates/roll-core/src/error.rs** changed together in 6 of 6 commits, inside the roll-core part.
 - **crates/roll-core/src/analyze.rs** and **crates/roll-core/tests/analyzer.rs** changed together in 7 of 8 commits, inside the roll-core part.
 - **crates/roll-core/src/lib.rs** and **crates/roll-core/tests/properties.rs** changed together in 7 of 8 commits, inside the roll-core part.
-- **src/bin.ts** and **src/mcp/server.ts** changed together in 7 of 8 commits, inside the src part.
 - **crates/roll-core/src/ast.rs** and **crates/roll-core/tests/properties.rs** changed together in 6 of 7 commits, inside the roll-core part.
+- **crates/roll-core/src/error.rs** and **crates/roll-core/tests/properties.rs** changed together in 6 of 7 commits, inside the roll-core part.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 

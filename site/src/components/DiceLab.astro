@@ -5,7 +5,7 @@ import {
   evaluateSingle,
   buildHistogramBuckets,
   buildCliCommand,
-} from '../lib/dice-lab-core';
+} from '../lib/dice-lab-core.mjs';
 
 const initialExpr = '4d6kh3';
 const initialCompareB = '1d12+6';
@@ -528,7 +528,7 @@ const percentileKeys = [10, 25, 50, 75, 90, 95];
     type AnalyzedExpression,
     type HistogramBucket,
     type RollResult,
-  } from '../lib/dice-lab-core';
+  } from '../lib/dice-lab-core.mjs';
 
   (function initDiceLab() {
     const shell = document.querySelector('.dl-shell');

@@ -3,26 +3,9 @@ import {
   analyze,
   compareDistributions,
   seededRng,
-  type RollResult,
-  type Distribution,
-  type DistributionStats,
-  type DistributionMethod,
-  type ModelledCaps,
-  type DistributionComparison,
 } from '../../../src/index.js';
 
-export interface DicePreset {
-  expr: string;
-  label: string;
-}
-
-export interface ComparePreset {
-  exprA: string;
-  exprB: string;
-  label: string;
-}
-
-export const SINGLE_PRESETS: DicePreset[] = [
+export const SINGLE_PRESETS = [
   { expr: '4d6kh3', label: 'Ability Score' },
   { expr: '2d20kh1+5', label: 'Advantage +5' },
   { expr: '2d20kl1+5', label: 'Disadvantage +5' },
@@ -33,96 +16,33 @@ export const SINGLE_PRESETS: DicePreset[] = [
   { expr: '2d6+3', label: 'Classic 2d6+3' },
 ];
 
-export const COMPARE_PRESETS: ComparePreset[] = [
+export const COMPARE_PRESETS = [
   { exprA: '2d6+5', exprB: '1d12+6', label: 'Greatsword vs Greataxe' },
   { exprA: '4d6kh3', exprB: '3d6', label: '4d6kh3 vs 3d6' },
   { exprA: '2d20kh1+5', exprB: '1d20+9', label: 'Advantage +5 vs Flat +9' },
   { exprA: '1d8!', exprB: '2d6', label: 'Exploding d8 vs 2d6' },
 ];
 
-export interface AnalyzedExpression {
-  expression: string;
-  distribution: Distribution;
-  stats: DistributionStats;
-  method: DistributionMethod;
-  samples?: number;
-  caps?: ModelledCaps;
-  rollResult: RollResult;
-  breakeven65: number;
-  probabilityAtLeast: (target: number) => number;
-  probabilityAtMost: (x: number) => number;
-  probabilityExactly: (x: number) => number;
-}
-
-export interface HonestyStatus {
-  isExact: boolean;
-  label: string;
-  detail: string;
-}
-
-export type SingleEvalResult =
-  | {
-      ok: true;
-      data: AnalyzedExpression;
-      honesty: HonestyStatus;
-      defaultDc: number;
-    }
-  | {
-      ok: false;
-      error: string;
-    };
-
-export type CompareEvalResult =
-  | {
-      ok: true;
-      a: AnalyzedExpression;
-      b: AnalyzedExpression;
-      comparison: DistributionComparison;
-      meanMargin: number;
-      honesty: HonestyStatus;
-      defaultDc: number;
-    }
-  | {
-      ok: false;
-      errorA?: string;
-      errorB?: string;
-    };
-
-export interface HistogramBucket {
-  index: number;
-  lo: number;
-  hi: number;
-  isBinned: boolean;
-  label: string;
-  pA: number;
-  pB: number;
-  atLeastA: number;
-  atLeastB: number;
-}
-
-function formatError(err: unknown): string {
+function formatError(err) {
   if (err instanceof Error && err.message) return err.message;
   return 'Invalid dice notation. Try expressions like 4d6kh3, 2d20kh1+5, 2d6r<2, 1d6!, or 8d6cs>=5.';
 }
 
-function formatCapsNote(caps?: ModelledCaps): string {
+function formatCapsNote(caps) {
   if (!caps) return '';
-  const parts: string[] = [];
+  const parts = [];
   if (caps.maxExplosions !== undefined) parts.push(`explosion cap ${caps.maxExplosions}`);
   if (caps.maxRerolls !== undefined) parts.push(`reroll cap ${caps.maxRerolls}`);
   return parts.length > 0 ? ` (${parts.join(', ')})` : '';
 }
 
-export function describeHonesty(
-  a: Pick<AnalyzedExpression, 'method' | 'samples' | 'caps'>,
-  b?: Pick<AnalyzedExpression, 'method' | 'samples' | 'caps'>,
-): HonestyStatus {
+export function describeHonesty(a, b) {
   const items = b ? [a, b] : [a];
   const anyMc = items.some((x) => x.method === 'monte-carlo');
   if (anyMc) {
     const sampleCounts = items
       .filter((x) => x.method === 'monte-carlo' && x.samples !== undefined)
-      .map((x) => x.samples!);
+      .map((x) => x.samples);
     const minSamples = sampleCounts.length > 0 ? Math.min(...sampleCounts) : 100000;
     const formatted = minSamples >= 1000 ? `${Math.round(minSamples / 1000)}k` : String(minSamples);
     return {
@@ -146,7 +66,7 @@ export function describeHonesty(
   };
 }
 
-export function parseSeedInput(raw: string): { valid: boolean; seed?: number; error?: string } {
+export function parseSeedInput(raw) {
   const trimmed = raw.trim();
   if (!trimmed) return { valid: true };
   if (!/^-?\d+$/.test(trimmed)) {
@@ -159,7 +79,7 @@ export function parseSeedInput(raw: string): { valid: boolean; seed?: number; er
   return { valid: true, seed: n };
 }
 
-function runOne(expression: string, seed?: number): AnalyzedExpression {
+function runOne(expression, seed) {
   const cleaned = expression.trim();
   if (!cleaned) {
     throw new Error('Enter a dice expression such as 4d6kh3, 2d20kh1+5, or 8d6cs>=5.');
@@ -183,7 +103,7 @@ function runOne(expression: string, seed?: number): AnalyzedExpression {
   };
 }
 
-export function evaluateSingle(expression: string, seed?: number): SingleEvalResult {
+export function evaluateSingle(expression, seed) {
   try {
     const data = runOne(expression, seed);
     const honesty = describeHonesty(data);
@@ -194,15 +114,11 @@ export function evaluateSingle(expression: string, seed?: number): SingleEvalRes
   }
 }
 
-export function evaluateCompare(
-  exprA: string,
-  exprB: string,
-  seed?: number,
-): CompareEvalResult {
-  let a: AnalyzedExpression | undefined;
-  let b: AnalyzedExpression | undefined;
-  let errorA: string | undefined;
-  let errorB: string | undefined;
+export function evaluateCompare(exprA, exprB, seed) {
+  let a;
+  let b;
+  let errorA;
+  let errorB;
 
   try {
     a = runOne(exprA, seed);
@@ -232,12 +148,12 @@ export function evaluateCompare(
   return { ok: true, a, b, comparison, meanMargin, honesty, defaultDc };
 }
 
-export function rerollExpression(expression: string, seed?: number): RollResult {
+export function rerollExpression(expression, seed) {
   const rng = seed !== undefined ? seededRng(seed) : undefined;
   return roll(expression.trim(), rng);
 }
 
-function survivalAt(dist: Distribution, threshold: number): number {
+function survivalAt(dist, threshold) {
   let total = 0;
   for (const [v, p] of dist) {
     if (v >= threshold) total += p;
@@ -251,12 +167,8 @@ function survivalAt(dist: Distribution, threshold: number): number {
  * ranges into equal-width bins while summing exact probability mass so zero
  * tail or B-only outcomes are ever silently dropped.
  */
-export function buildHistogramBuckets(
-  distA: Distribution,
-  distB: Distribution | null = null,
-  maxBuckets = 44,
-): HistogramBucket[] {
-  const keySet = new Set<number>();
+export function buildHistogramBuckets(distA, distB = null, maxBuckets = 44) {
+  const keySet = new Set();
   for (const k of distA.keys()) keySet.add(k);
   if (distB) {
     for (const k of distB.keys()) keySet.add(k);
@@ -264,12 +176,12 @@ export function buildHistogramBuckets(
   const sorted = [...keySet].sort((x, y) => x - y);
   if (sorted.length === 0) return [];
 
-  const minVal = sorted[0]!;
-  const maxVal = sorted[sorted.length - 1]!;
+  const minVal = sorted[0];
+  const maxVal = sorted[sorted.length - 1];
   const span = maxVal - minVal + 1;
 
   if (sorted.length <= maxBuckets && span <= maxBuckets) {
-    const dense: number[] = [];
+    const dense = [];
     for (let v = minVal; v <= maxVal; v++) dense.push(v);
     return dense.map((v, index) => ({
       index,
@@ -284,9 +196,8 @@ export function buildHistogramBuckets(
     }));
   }
 
-  // Contiguous range binning preserving 100% of probability mass across A and B
   const width = Math.max(1, Math.ceil(span / maxBuckets));
-  const buckets: HistogramBucket[] = [];
+  const buckets = [];
   let idx = 0;
   for (let lo = minVal; lo <= maxVal; lo += width) {
     const hi = Math.min(maxVal, lo + width - 1);
@@ -315,14 +226,13 @@ export function buildHistogramBuckets(
   return buckets;
 }
 
-export function buildCliCommand(
-  mode: 'analyze' | 'compare',
-  exprA: string,
-  exprB: string,
-  seed?: number,
-): string {
-  const safeA = exprA.trim().replace(/"/g, '\\"');
-  const safeB = exprB.trim().replace(/"/g, '\\"');
+function escapeDoubleQuotedArg(raw) {
+  return raw.trim().replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+export function buildCliCommand(mode, exprA, exprB, seed) {
+  const safeA = escapeDoubleQuotedArg(exprA);
+  const safeB = escapeDoubleQuotedArg(exprB);
   const seedFlag = seed !== undefined ? (seed < 0 ? ` --seed=${seed}` : ` --seed ${seed}`) : '';
   if (mode === 'compare') {
     return `npx @mcptoolshop/roll --compare "${safeA}" "${safeB}"`;
