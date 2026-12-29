@@ -344,7 +344,7 @@ Table analysis is wired to both wire surfaces, so an AI assistant or a game engi
 - **MCP:** the `analyze_table` tool — pass `table_name`, `collection`, and an optional `context`. It returns each eligible entry's probability and value distribution plus the excluded entries with reasons. This is the headline tool for AI-driven balance review.
 - **Bridge:** the `table_analyze` JSON-RPC method — mirrors `table_roll`'s `table` + `context` params (minus `count`, since analysis is over the whole table).
 
-See the [API Reference](/handbook/api-reference/) for the full MCP and bridge surface.
+See the [API Reference](/roll/handbook/api-reference/) for the full MCP and bridge surface.
 
 ## Validation
 

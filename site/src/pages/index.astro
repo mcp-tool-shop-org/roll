@@ -7,6 +7,7 @@ import FeatureGrid from '@mcptoolshop/site-theme/components/FeatureGrid.astro';
 import DataTable from '@mcptoolshop/site-theme/components/DataTable.astro';
 import CodeCardGrid from '@mcptoolshop/site-theme/components/CodeCardGrid.astro';
 import ApiList from '@mcptoolshop/site-theme/components/ApiList.astro';
+import DiceLab from '../components/DiceLab.astro';
 import { config } from '../site-config';
 ---
 
@@ -17,10 +18,16 @@ import { config } from '../site-config';
   brandName={config.brandName}
   repoUrl={config.repoUrl}
   npmUrl={config.npmUrl}
+  handbookUrl="handbook/"
   footerText={config.footerText}
-  nav={config.sections.map(s => ({ href: `#${s.id}`, label: s.title }))}
+  nav={[
+    { href: '#dice-lab', label: 'Dice Lab' },
+    ...config.sections.map((s) => ({ href: `#${s.id}`, label: s.title })),
+  ]}
 >
   <Hero {...config.hero} />
+
+  <DiceLab />
 
   {config.sections.map((s) => (
     <Section id={s.id} title={s.title} subtitle={s.subtitle}>

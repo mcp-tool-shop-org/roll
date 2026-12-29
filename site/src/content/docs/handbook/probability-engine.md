@@ -323,7 +323,7 @@ console.log(v.pBGreater);  // P(B wins)
 // keys > 0 mean A wins by that much, < 0 means B wins, 0 is a tie.
 ```
 
-The raw stats functions (`probabilityAtMost`, `probabilityExactly`, `probabilityInRange`, `cumulativeDistribution`, `survivalDistribution`, `targetForProbability`) are also exported if you are working with a `Distribution` directly. See the [API Reference](/handbook/api-reference/) for full signatures.
+The raw stats functions (`probabilityAtMost`, `probabilityExactly`, `probabilityInRange`, `cumulativeDistribution`, `survivalDistribution`, `targetForProbability`) are also exported if you are working with a `Distribution` directly. See the [API Reference](/roll/handbook/api-reference/) for full signatures.
 
 ## Performance characteristics
 

@@ -1,3 +1,28 @@
 @import "tailwindcss";
 @import "@mcptoolshop/site-theme/styles/theme.css";
 @source "../../node_modules/@mcptoolshop/site-theme";
+
+/* Roll — Slate Dark Design System tokens (aligned with Stitch Canvas DESIGN.md) */
+@theme {
+  --color-surface: #131517;
+  --color-surface-raised: #1a1c1f;
+  --color-surface-strong: #222428;
+
+  --color-edge: #32353a;
+  --color-edge-subtle: #25282d;
+  --color-edge-interactive: #6f7582;
+
+  --color-heading: #eff1f4;
+  --color-body: #dfe2e7;
+  --color-muted: #a8abb0;
+  --color-dim: #92969e;
+
+  --color-accent: #909cff;
+  --color-action: #909cff;
+  --color-action-text: #161932;
+  --color-action-hover: #a6b0ff;
+}
+
+[hidden] {
+  display: none !important;
+}

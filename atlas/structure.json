@@ -21,7 +21,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "28dc1ed289e21627f743e1352b2127b1672e81987471391d808b71a127942113",
+          "hash": "9ee277a77e3fddda237d26a8c3ccf5223a10277fe8e708137e89f1db27500077",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -1362,7 +1362,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "a3f7b1e16d3b8249e7cf078449136253c0b8703f4f07e8a512ea536a584f5914",
+          "hash": "2fac2c8a90149f62bcba5bb005359ae17aeb42e6c63be1183d8ed1fa1131c88a",
           "path": "CHANGELOG.md"
         },
         {
@@ -1402,7 +1402,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "e62052e822191271089c6e75d17fd23efaa8da5b4ddeb2fec1c7b40854868870",
+          "hash": "2371bfb38fa07b2330927c11345fae0a4e1832fb7f74152eb6858db73f669c5f",
           "path": "README.md"
         },
         {
@@ -1430,11 +1430,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "c22607b723bc55b2322d17502713545ccfd169cae8305e5ef532b87eb91af305",
+          "hash": "109d9b4e98a9fef320d4e65b2bc94b30b0770d2163d9ffcd29b874e7bd5b1b16",
           "path": "package-lock.json"
         },
         {
-          "hash": "a512b20451f4db6f099d45c67f1f7257bebf38c84dac4f09ac56b403e5658d95",
+          "hash": "be3ce9f427f8da8961b499011b7adfead32dd713ab89e6dbb81a966355c506e7",
           "path": "package.json"
         },
         {
@@ -1489,7 +1489,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "894c9939e20c0dd9e7be13a36d31f41d121c624f151d324bf8fde80d3c705744",
+          "hash": "4b2c4331eeb001e42faa45c4fa6d6ff639778144a90171bff07d1f98516e3add",
           "importNames": [
             {
               "form": "import",
@@ -1545,12 +1545,29 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "2de9d46a24d0be6fe14fdaf6aa6a4e707f34d0b59b9a527605f7a8a000b6b6be",
+          "hash": "affec058aafe13daf9b1559fed20e3ee06077b526b7673c94cabad953308ce42",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "ede5fe47605b55555e8d3ed7b2eb904e0c9b03a975348882ae0a870ef5b98bb7",
+          "hash": "1faf257d9d77c2e2d3d88352277ff11e9122dbe24c2796841f3a677972312d96",
           "path": "site/package.json"
+        },
+        {
+          "hash": "47124414593176be0add4c7df67d818affb2829ecdcd8177d93ec9cbf8686650",
+          "path": "site/public/favicon.svg"
+        },
+        {
+          "failurePaths": [
+            {
+              "kind": "throw",
+              "line": 14
+            }
+          ],
+          "hash": "a50862e9b7af9dcf871ddc4cc91716652889bbc8f2db58a5ede06c27ce4aba23",
+          "importsFiles": [
+            "site/src/lib/dice-lab-core.mjs"
+          ],
+          "path": "site/src/components/DiceLab.astro"
         },
         {
           "constantOnly": true,
@@ -1590,7 +1607,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "ceffa875e40463d122539a7bd1e65bca282853d324273eb2c8bb485cf08d1a1b",
+          "hash": "38fa8f88dcb30938539271359cbbbdec2481433de3cb2f26bc09180dc44aadc6",
           "path": "site/src/content/docs/handbook/api-reference.md"
         },
         {
@@ -1598,23 +1615,68 @@
           "path": "site/src/content/docs/handbook/dice-notation.md"
         },
         {
-          "hash": "4dd3408db958b600b6fae3b7a816c7831626ba3419d571bd2ec98f0cc97034a9",
+          "hash": "64c7e10d98b32fdf7769b14c3f58b47efc2e8df9e14b44d5e638ae89b30ca29e",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
-          "hash": "f07908f2c933b97d471db19a726604f2c685d56202dca25c158f4da96191d4e4",
+          "hash": "d6a5ea3b38db755d4c2425e736c23bab43dc502900e1f705dc064c32f4d4ab82",
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
-          "hash": "5e64ba6ac0afe7c0fc083efaef7077fa6e2f16f6248b77f0f0506208a93b614e",
+          "hash": "c029f45af9fa831c809cfb15506cec0159c681a4cf3ec63527a0a6ac05c7a605",
           "path": "site/src/content/docs/handbook/loot-tables.md"
         },
         {
-          "hash": "27c74b5b98dc8f7ed3664b92c39d24c5da57da743c2a31f054f66e7432a9a9b2",
+          "hash": "2fd768da3163e2b2cb175820578862df7f1fce96a02d25abb6beea614c12f9b4",
           "path": "site/src/content/docs/handbook/probability-engine.md"
         },
         {
-          "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "hash": "1d534b04948c74ba19e40fbe09b03d195978dfb97e3aafa7c3fed564d8292e24",
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "path": "site/src/lib/dice-lab-core.d.mts"
+        },
+        {
+          "exports": [
+            "buildCliCommand",
+            "buildHistogramBuckets",
+            "describeHonesty",
+            "evaluateCompare",
+            "evaluateSingle",
+            "parseSeedInput",
+            "rerollExpression"
+          ],
+          "failurePaths": [
+            {
+              "in": "runOne",
+              "kind": "throw",
+              "line": 85
+            },
+            {
+              "in": "evaluateSingle",
+              "kind": "catch",
+              "line": 112
+            },
+            {
+              "in": "evaluateCompare",
+              "kind": "catch",
+              "line": 125
+            },
+            {
+              "in": "evaluateCompare",
+              "kind": "catch",
+              "line": 132
+            }
+          ],
+          "hash": "922eb6c888df049732ffe9c3dec60c6704d96c884c34a73aa0583716f9d83726",
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "path": "site/src/lib/dice-lab-core.mjs"
+        },
+        {
+          "hash": "d99687f336c1d7a48565023a1731743e7c8b198b5a5f690ac0708d7e07281d7a",
           "importNames": [
             {
               "form": "import",
@@ -1703,9 +1765,11 @@
           ],
           "importOrder": [
             "site/src/styles/global.css",
+            "site/src/components/DiceLab.astro",
             "site/src/site-config.ts"
           ],
           "importsFiles": [
+            "site/src/components/DiceLab.astro",
             "site/src/site-config.ts",
             "site/src/styles/global.css"
           ],
@@ -1719,7 +1783,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "8b76ae56967bc451ff7c3fd95273f66e4c0b1a278bd32c4d6188707fde928001",
+          "hash": "96569af8f2723518c718305b9c9b139b14c948952f466b8afd1de2b9c99e8927",
           "importNames": [
             {
               "form": "import",
@@ -1744,11 +1808,11 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "29ee8df91833e694bdba973126b34a6177de4cf01dab6d9ef7d3126e8e2b67fb",
+          "hash": "92de9174cc310af2fb942d7adddd7eb7a6a60f9e77ff2a723816b48ebeb6a57e",
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "9c6d0b00ac90abe0eced42cacd36b8ce9a5b4e811a0437061a664f7ed26dd1d4",
+          "hash": "7fe500e4c764858693819eece92ebb8e770299fcf17f43a2174b776c9273c28c",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -1762,8 +1826,21 @@
       "importConfidence": "full",
       "name": "site",
       "origin": "authored",
+      "outsidePlaces": [
+        {
+          "reads": 2,
+          "where": [
+            "caller"
+          ],
+          "writes": 0
+        }
+      ],
+      "outsideReads": 2,
       "role": "site",
-      "testedBy": 0,
+      "testRunners": [
+        "vitest"
+      ],
+      "testedBy": 1,
       "unresolvedSites": 0
     },
     {
@@ -5261,7 +5338,24 @@
             "seededRng",
             "seededRngWithDraws"
           ],
-          "hash": "061c1c86b42484febfb8d5bb6542dab3c37823af0de67bfb82b63f5b77794745",
+          "failurePaths": [
+            {
+              "in": "cryptoRng",
+              "kind": "throw",
+              "line": 11
+            },
+            {
+              "in": "cryptoRng",
+              "kind": "throw",
+              "line": 16
+            },
+            {
+              "in": "cryptoRng",
+              "kind": "throw",
+              "line": 20
+            }
+          ],
+          "hash": "7b3292796a674d5e1819b860ffdc3a2ec511b6d28f23e920c569c410fa96f9d2",
           "path": "src/engine/random.ts"
         },
         {
@@ -5275,20 +5369,20 @@
             {
               "in": "buildExpression",
               "kind": "throw",
-              "line": 109
+              "line": 122
             },
             {
               "in": "checkedFinite",
               "kind": "throw",
-              "line": 119
+              "line": 132
             },
             {
               "in": "walk",
               "kind": "throw",
-              "line": 172
+              "line": 185
             }
           ],
-          "hash": "15f767a193a0b6c8b2a1687baf39d0f2c192e25a06662aeb16394d08189a755d",
+          "hash": "a637c723f9a16ec5c29bbdf61c2b1bda9dcf6bfd30e586f923b89aa574f73d99",
           "importsFiles": [
             "src/engine/pipeline.ts",
             "src/engine/random.ts",
@@ -5300,7 +5394,7 @@
             {
               "calls": [
                 {
-                  "line": 127,
+                  "line": 140,
                   "name": "runPipeline",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -5315,7 +5409,7 @@
             {
               "calls": [
                 {
-                  "line": 127,
+                  "line": 140,
                   "name": "runPipeline",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -6893,7 +6987,7 @@
                   "branch": "table.allowDuplicates",
                   "inner": [
                     {
-                      "line": 127,
+                      "line": 140,
                       "name": "runPipeline",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -6930,7 +7024,7 @@
                   "branch": "table.allowDuplicates",
                   "inner": [
                     {
-                      "line": 127,
+                      "line": 140,
                       "name": "runPipeline",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -6967,7 +7061,7 @@
                   "branch": "table.allowDuplicates",
                   "inner": [
                     {
-                      "line": 127,
+                      "line": 140,
                       "name": "runPipeline",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -7094,7 +7188,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 28,
+      "testedBy": 30,
       "unresolvedSites": 0
     },
     {
@@ -7455,6 +7549,45 @@
           "testFramework": "vitest"
         },
         {
+          "hash": "e0c587c6b8a0504b1472edbedaea9c4b0c792b0dc1741405b61f252abd58c5b0",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/engine/random.ts"
+          ],
+          "names": [
+            "src/bridge/handler.ts",
+            "src/index.ts",
+            "src/tables/engine.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/browser-purity.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "5af4b9cd090a7c19771bc4846dc978f7d52e3ccd3ff0bda5dbb2fc4e71abeb0a",
           "importNames": [
             {
@@ -7560,6 +7693,40 @@
           "testFramework": "vitest"
         },
         {
+          "hash": "1bdd5265968199e3355c4c653a3256f4d63d12817c44cd7f3a150fb00184facd",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "site/src/lib/dice-lab-core.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/dice-lab-core.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "ea8fdcf4add13cbecdb5e5361facdf52af4c5c3608d0c5ed44c1c4e57aaaf6c1",
           "importNames": [
             {
@@ -7648,7 +7815,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "d2263ce9e4cc84bb26361c860b168de286ca46e498054c287373bdbb5e8dbadf",
+          "hash": "edd172f6a65eada181d08493f8f0732dba8df788da2e455ebdf7cad2b57c39fb",
           "importNames": [
             {
               "form": "import",
@@ -7852,7 +8019,7 @@
           "path": "tests/fixtures/treasure.json"
         },
         {
-          "hash": "96be959b91850464e5ae2028772f7240d79a682c0bf16c77aba2fffec2599a1a",
+          "hash": "178426890a0af1b9e56eb878ebc476e96c7aac4e8ef8b7f52829f9d93bf5dac7",
           "importNames": [
             {
               "form": "import",
@@ -8556,7 +8723,16 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 28
+          "files": 30
+        },
+        {
+          "boundary": "site",
+          "depth": 1,
+          "enters": {
+            "file": "site/src/lib/dice-lab-core.mjs",
+            "from": "tests/dice-lab-core.test.ts"
+          },
+          "files": 1
         }
       ],
       "readers": [],
@@ -8649,7 +8825,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 28,
+          "files": 30,
           "job": "test",
           "runner": "vitest",
           "step": "5",
@@ -8807,7 +8983,16 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 8
+        },
+        {
+          "boundary": "src",
+          "depth": 1,
+          "enters": {
+            "file": "src/index.ts",
+            "from": "site/src/lib/dice-lab-core.d.mts"
+          },
+          "files": 19
         }
       ],
       "readers": [],
@@ -9005,6 +9190,7 @@
           "dir": "",
           "job": "publish-release",
           "programs": [
+            "echo",
             "gh"
           ],
           "step": "Publish draft GitHub Release"
@@ -9170,7 +9356,16 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 28
+          "files": 30
+        },
+        {
+          "boundary": "site",
+          "depth": 1,
+          "enters": {
+            "file": "site/src/lib/dice-lab-core.mjs",
+            "from": "tests/dice-lab-core.test.ts"
+          },
+          "files": 1
         }
       ],
       "readers": [],
@@ -9241,7 +9436,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 28,
+          "files": 30,
           "job": "verify",
           "runner": "vitest",
           "step": "Verify (build + typecheck + test)",
@@ -9685,6 +9880,17 @@
       "to": "roll-core"
     },
     {
+      "from": "site",
+      "kind": "file",
+      "to": "src"
+    },
+    {
+      "from": "tests",
+      "fromTests": true,
+      "kind": "file",
+      "to": "site"
+    },
+    {
       "from": "tests",
       "fromTests": true,
       "kind": "file",
@@ -9693,8 +9899,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "fd397854dd4defffaaf7e6b4ff9d693f8598bb8d",
-    "tracked": 137
+    "commit": "673556aa8899a87723aa56f317c1d81a8086e2e6",
+    "tracked": 143
   },
   "landings": [
     {
@@ -9989,7 +10195,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "2.1.5"
+      "version": "2.1.7"
     },
     {
       "name": "site",
@@ -10068,8 +10274,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.2.0",
-      "version": "2.2.0",
+      "range": "^2.4.0",
+      "version": "2.4.0",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -10114,12 +10320,12 @@
       "name": "@mcptoolshop/roll",
       "purl": "pkg:npm/%40mcptoolshop/roll",
       "repository": "https://github.com/mcp-tool-shop-org/roll",
-      "version": "2.1.5"
+      "version": "2.1.7"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 42,
+  "testFiles": 44,
   "unassigned": [
     {
       "hash": "0de37781de3f444b1a3d017244f73f153a184bdbce4e9e3892355ea113f12305",

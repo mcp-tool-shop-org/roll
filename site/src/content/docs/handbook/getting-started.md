@@ -196,7 +196,7 @@ And to settle "which build wins?", `--compare` now prints a **Versus** verdict â
 roll --compare "2d6+5" "1d12+6"
 ```
 
-The full set is documented in the [Probability Engine](/handbook/probability-engine/) guide.
+The full set is documented in the [Probability Engine](/roll/handbook/probability-engine/) guide.
 
 ## Reproducible rolls
 
@@ -281,10 +281,10 @@ console.log(analysis.probabilityAtMost(7));   // 0.0833
 console.log(analysis.method);                 // "exact"
 ```
 
-For the full library API, see the [API Reference](/handbook/api-reference/).
+For the full library API, see the [API Reference](/roll/handbook/api-reference/).
 
 ## Next steps
 
-- Learn every supported dice expression in the [Dice Notation](/handbook/dice-notation/) reference
-- Understand how probabilities are computed in the [Probability Engine](/handbook/probability-engine/) guide
-- Set up weighted loot drops with the [Loot Tables](/handbook/loot-tables/) guide
+- Learn every supported dice expression in the [Dice Notation](/roll/handbook/dice-notation/) reference
+- Understand how probabilities are computed in the [Probability Engine](/roll/handbook/probability-engine/) guide
+- Set up weighted loot drops with the [Loot Tables](/roll/handbook/loot-tables/) guide

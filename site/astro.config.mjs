@@ -15,7 +15,18 @@ export default defineConfig({
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/mcp-tool-shop-org/roll' },
       ],
+      expressiveCode: {
+        styleOverrides: {
+          borderRadius: '8px',
+          borderColor: '#32353a',
+          codeBackground: '#222428',
+        },
+      },
       sidebar: [
+        {
+          label: 'Interactive Dice Lab',
+          link: '/#dice-lab',
+        },
         {
           label: 'Handbook',
           items: [{ autogenerate: { directory: 'handbook' } }],

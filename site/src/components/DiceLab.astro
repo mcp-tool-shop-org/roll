@@ -1,0 +1,2403 @@
+---
+import {
+  SINGLE_PRESETS,
+  COMPARE_PRESETS,
+  evaluateSingle,
+  buildHistogramBuckets,
+  buildCliCommand,
+} from '../lib/dice-lab-core.mjs';
+
+const initialExpr = '4d6kh3';
+const initialCompareB = '1d12+6';
+const initialEval = evaluateSingle(initialExpr, 42);
+if (!initialEval.ok) {
+  throw new Error(`Initial DiceLab expression failed: ${initialEval.error}`);
+}
+const { data: initialData, honesty: initialHonesty, defaultDc: initialDc } = initialEval;
+const initialBuckets = buildHistogramBuckets(initialData.distribution, null);
+const initialCli = buildCliCommand('analyze', initialExpr, initialCompareB);
+const initialPctAtLeast = (initialData.probabilityAtLeast(initialDc) * 100).toFixed(2);
+const maxProb = Math.max(...initialBuckets.map((b) => b.pA), 0.0001);
+
+const CHART_W = 640;
+const CHART_H = 264;
+const PAD_L = 46;
+const PAD_R = 16;
+const PAD_T = 22;
+const PAD_B = 34;
+const PLOT_W = CHART_W - PAD_L - PAD_R;
+const PLOT_H = CHART_H - PAD_T - PAD_B;
+const yMax = Math.min(1, Math.ceil((maxProb * 1.15) * 20) / 20 || 0.2);
+
+function yForProb(p: number): number {
+  return PAD_T + PLOT_H - (p / yMax) * PLOT_H;
+}
+
+const bandW = PLOT_W / Math.max(1, initialBuckets.length);
+const meanX =
+  PAD_L +
+  ((initialData.stats.mean - initialData.stats.min + 0.5) /
+    Math.max(1, initialData.stats.max - initialData.stats.min + 1)) *
+    PLOT_W;
+
+const percentileKeys = [10, 25, 50, 75, 90, 95];
+---
+
+<section id="dice-lab" class="dl-section" aria-labelledby="dice-lab-heading">
+  <div class="dl-shell">
+    <!-- Console Header -->
+    <div class="dl-header">
+      <div class="dl-title-group">
+        <span class="dl-eyebrow">Live Engine</span>
+        <div>
+          <h2 id="dice-lab-heading" class="dl-heading">Interactive Dice &amp; Exact Probability Lab</h2>
+          <p class="dl-sub">Powered directly by <code>@mcptoolshop/roll</code> in your browser — real parser, exact math, Web Crypto RNG.</p>
+        </div>
+      </div>
+
+      <div class="dl-header-right">
+        <div
+          id="dl-honesty-badge"
+          class="dl-honesty-badge"
+          data-exact={initialHonesty.isExact ? 'true' : 'false'}
+          title={initialHonesty.detail}
+        >
+          <span class="dl-honesty-dot" aria-hidden="true"></span>
+          <span id="dl-honesty-text">{initialHonesty.label}</span>
+        </div>
+
+        <div class="dl-mode-tabs" role="tablist" aria-label="Dice Lab mode" id="dl-mode-tabs">
+          <button
+            type="button"
+            role="tab"
+            id="dl-tab-analyze"
+            aria-selected="true"
+            aria-controls="dl-console-body"
+            tabindex="0"
+            data-mode="analyze"
+            class="dl-mode-tab is-active"
+          >
+            Analyze &amp; Roll
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="dl-tab-compare"
+            aria-selected="false"
+            aria-controls="dl-console-body"
+            tabindex="-1"
+            data-mode="compare"
+            class="dl-mode-tab"
+          >
+            Compare A vs B
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expression Input Bar + Seed + Presets -->
+    <div class="dl-controls">
+      <form id="dl-form" class="dl-form" novalidate>
+        <div class="dl-input-row">
+          <div class="dl-input-col">
+            <label for="dl-expr-a" class="sr-only">Dice expression A</label>
+            <div class="dl-input-wrap" id="dl-wrap-a">
+              <span id="dl-label-a" class="dl-tag-a" hidden>A</span>
+              <input
+                id="dl-expr-a"
+                type="text"
+                value={initialExpr}
+                placeholder="e.g. 4d6kh3, 2d20kh1+5, 8d6cs>=5"
+                spellcheck="false"
+                autocomplete="off"
+                aria-invalid="false"
+                aria-describedby="dl-error-a"
+                class="dl-expr-input"
+              />
+            </div>
+            <p id="dl-error-a" class="dl-error-msg" role="alert" hidden></p>
+          </div>
+
+          <button
+            type="button"
+            id="dl-swap-btn"
+            class="dl-swap-btn"
+            hidden
+            aria-label="Swap expression A and expression B"
+            title="Swap A and B"
+          >
+            A &harr; B
+          </button>
+
+          <div class="dl-input-col" id="dl-col-b" hidden>
+            <label for="dl-expr-b" class="sr-only">Dice expression B</label>
+            <div class="dl-input-wrap dl-input-wrap-b" id="dl-wrap-b">
+              <span class="dl-tag-b">B</span>
+              <input
+                id="dl-expr-b"
+                type="text"
+                value={initialCompareB}
+                placeholder="e.g. 1d12+6"
+                spellcheck="false"
+                autocomplete="off"
+                aria-invalid="false"
+                aria-describedby="dl-error-b"
+                class="dl-expr-input"
+              />
+            </div>
+            <p id="dl-error-b" class="dl-error-msg" role="alert" hidden></p>
+          </div>
+
+          <div class="dl-seed-col">
+            <label for="dl-seed-input" class="sr-only">Optional deterministic seed</label>
+            <div class="dl-seed-wrap" id="dl-seed-wrap">
+              <span class="dl-seed-prefix">Seed</span>
+              <input
+                id="dl-seed-input"
+                type="text"
+                inputmode="numeric"
+                value=""
+                placeholder="crypto"
+                aria-label="Optional integer RNG seed (leave blank for Web Crypto)"
+                aria-invalid="false"
+                aria-describedby="dl-seed-error"
+                class="dl-seed-input"
+              />
+            </div>
+            <p id="dl-seed-error" class="dl-error-msg" role="alert" hidden></p>
+          </div>
+
+          <button type="submit" id="dl-roll-btn" class="dl-roll-btn">
+            Roll
+          </button>
+        </div>
+      </form>
+
+      <!-- Single Presets -->
+      <div class="dl-presets-row" id="dl-single-presets" role="group" aria-label="VTT dice notation presets">
+        <span class="dl-presets-label" id="dl-presets-hint">Presets</span>
+        {SINGLE_PRESETS.map((p, idx) => (
+          <button
+            type="button"
+            class:list={['dl-preset-chip', idx === 0 && 'is-active']}
+            data-preset-expr={p.expr}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            title={p.label}
+          >
+            <span>{p.expr}</span>
+          </button>
+        ))}
+      </div>
+
+      <!-- Compare Presets (shown in Compare A vs B mode) -->
+      <div class="dl-presets-row" id="dl-compare-presets" role="group" aria-label="Head-to-head build comparison presets" hidden>
+        <span class="dl-presets-label">Matchups</span>
+        {COMPARE_PRESETS.map((p) => (
+          <button
+            type="button"
+            class="dl-preset-chip"
+            data-compare-a={p.exprA}
+            data-compare-b={p.exprB}
+            title={p.label}
+          >
+            <span>{p.exprA} vs {p.exprB}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Head-to-Head Contest Banner (Compare A vs B only) -->
+    <div id="dl-contest-banner" class="dl-contest-banner" hidden>
+      <div class="dl-contest-top">
+        <span class="dl-contest-title">Head-to-Head Contest Verdict</span>
+        <span id="dl-contest-margin" class="dl-contest-margin">Mean margin (A &minus; B): +0.00</span>
+      </div>
+      <div class="dl-contest-bar" role="img" id="dl-contest-bar" aria-label="Win, tie, and loss probability bar">
+        <div id="dl-bar-a" class="dl-seg-a" style="width: 45%"></div>
+        <div id="dl-bar-tie" class="dl-seg-tie" style="width: 10%"></div>
+        <div id="dl-bar-b" class="dl-seg-b" style="width: 45%"></div>
+      </div>
+      <div class="dl-contest-legend">
+        <span class="dl-contest-stat dl-stat-a">
+          <span class="dl-swatch dl-swatch-a" aria-hidden="true"></span>
+          <span>P(A wins): <strong id="dl-p-a-wins">0.00%</strong></span>
+        </span>
+        <span class="dl-contest-stat dl-stat-tie">
+          <span class="dl-swatch dl-swatch-tie" aria-hidden="true"></span>
+          <span>P(Tie): <strong id="dl-p-tie">0.00%</strong></span>
+        </span>
+        <span class="dl-contest-stat dl-stat-b">
+          <span class="dl-swatch dl-swatch-b" aria-hidden="true"></span>
+          <span>P(B wins): <strong id="dl-p-b-wins">0.00%</strong></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Main 12-Column Split: 7-col Chart + 5-col Live Roll & Stats -->
+    <div class="dl-body" id="dl-console-body">
+      <!-- Left 7 Columns: Histogram + Target DC Solver -->
+      <div class="dl-left">
+        <div class="dl-card dl-chart-card" id="dl-chart-card">
+          <div class="dl-chart-head">
+            <div class="dl-chart-title-wrap">
+              <h3>Probability Distribution</h3>
+              <span id="dl-chart-subtitle" class="dl-chart-sub">PMF &middot; {initialExpr}</span>
+            </div>
+            <div id="dl-hover-readout" class="dl-hover-readout" role="status" aria-live="polite">
+              Hover or focus a bar for exact P(X)
+            </div>
+          </div>
+
+          <div class="dl-svg-scroll">
+            <svg
+              id="dl-histogram-svg"
+              viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+              class="dl-svg"
+              role="group"
+              aria-label={`Probability distribution histogram for ${initialExpr}. Use Left and Right arrow keys to inspect each outcome.`}
+            >
+              {/* Y-axis grid lines */}
+              {[0, 0.25, 0.5, 0.75, 1].map((frac) => {
+                const p = yMax * frac;
+                const y = yForProb(p);
+                return (
+                  <g class="dl-grid-row">
+                    <line x1={PAD_L} y1={y} x2={CHART_W - PAD_R} y2={y} stroke="#282b31" stroke-width="1" />
+                    <text x={PAD_L - 8} y={y + 4} text-anchor="end" fill="#92969e" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+                      {Math.round(p * 100)}%
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Outcome bars */}
+              {initialBuckets.map((b, i) => {
+                const x = PAD_L + i * bandW + Math.max(1, bandW * 0.14);
+                const w = Math.max(4, bandW * 0.72);
+                const y = yForProb(b.pA);
+                const h = Math.max(1, PAD_T + PLOT_H - y);
+                const pass = b.lo >= initialDc;
+                return (
+                  <rect
+                    class="dl-bar"
+                    x={x.toFixed(1)}
+                    y={y.toFixed(1)}
+                    width={w.toFixed(1)}
+                    height={h.toFixed(1)}
+                    rx="2"
+                    fill={pass ? '#77cc90' : '#909cff'}
+                    role="graphics-symbol"
+                    tabindex={i === 0 ? '0' : '-1'}
+                    data-bucket-idx={i}
+                    aria-label={`Value ${b.label}: ${(b.pA * 100).toFixed(2)}%, at least ${b.lo}: ${(b.atLeastA * 100).toFixed(2)}%`}
+                  />
+                );
+              })}
+
+              {/* Mean dashed vertical marker */}
+              <line
+                x1={meanX.toFixed(1)}
+                y1={PAD_T}
+                x2={meanX.toFixed(1)}
+                y2={PAD_T + PLOT_H}
+                stroke="#eff1f4"
+                stroke-width="1.5"
+                stroke-dasharray="4 3"
+              />
+              <text
+                x={Math.min(CHART_W - PAD_R - 4, meanX + 5).toFixed(1)}
+                y={PAD_T + 11}
+                fill="#eff1f4"
+                font-size="11"
+                font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+              >
+                Mean {initialData.stats.mean.toFixed(2)}
+              </text>
+
+              {/* X-axis labels */}
+              {initialBuckets.map((b, i) => {
+                const step = Math.max(1, Math.ceil(initialBuckets.length / 16));
+                if (i % step !== 0 && i !== initialBuckets.length - 1) return null;
+                const cx = PAD_L + i * bandW + bandW / 2;
+                return (
+                  <text
+                    x={cx.toFixed(1)}
+                    y={CHART_H - 10}
+                    text-anchor="middle"
+                    fill="#a8abb0"
+                    font-size="11"
+                    font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+                  >
+                    {b.label}
+                  </text>
+                );
+              })}
+            </svg>
+          </div>
+
+          <!-- Accessible Screen-Reader Data Table -->
+          <table class="sr-only" id="dl-sr-table">
+            <caption>Exact outcome probabilities</caption>
+            <thead>
+              <tr>
+                <th scope="col">Value</th>
+                <th scope="col">P(A)</th>
+                <th scope="col">P(A &gt;= Value)</th>
+              </tr>
+            </thead>
+            <tbody id="dl-sr-tbody">
+              {initialBuckets.map((b) => (
+                <tr>
+                  <td>{b.label}</td>
+                  <td>{(b.pA * 100).toFixed(2)}%</td>
+                  <td>{(b.atLeastA * 100).toFixed(2)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div class="dl-legend-row">
+            <div class="dl-legend-items" id="dl-legend-items">
+              <span class="dl-legend-item" id="dl-leg-pass">
+                <span class="dl-swatch dl-swatch-pass" aria-hidden="true"></span>
+                <span>Success (&ge; DC)</span>
+              </span>
+              <span class="dl-legend-item" id="dl-leg-below">
+                <span class="dl-swatch dl-swatch-a" aria-hidden="true"></span>
+                <span id="dl-leg-a-label">Below DC</span>
+              </span>
+              <span class="dl-legend-item" id="dl-leg-b" hidden>
+                <span class="dl-swatch dl-swatch-b" aria-hidden="true"></span>
+                <span>Expression B</span>
+              </span>
+            </div>
+            <span id="dl-breakeven" class="dl-breakeven">
+              65% break-even target: DC {initialData.breakeven65}
+            </span>
+          </div>
+        </div>
+
+        <!-- Inline Target DC Solver -->
+        <div class="dl-card dl-dc-card">
+          <div class="dl-dc-slider-col">
+            <div class="dl-dc-top">
+              <label for="dl-dc-slider" class="dl-dc-label">Target DC Threshold</label>
+              <span id="dl-dc-readout" class="dl-dc-readout" role="status" aria-live="polite">
+                P(X &ge; {initialDc}) = {initialPctAtLeast}%
+              </span>
+            </div>
+            <input
+              id="dl-dc-slider"
+              type="range"
+              min={initialData.stats.min}
+              max={initialData.stats.max}
+              value={initialDc}
+              class="dl-dc-slider"
+            />
+          </div>
+          <div class="dl-dc-num-col">
+            <label for="dl-dc-number" class="dl-dc-num-label">DC</label>
+            <input
+              id="dl-dc-number"
+              type="number"
+              min={initialData.stats.min}
+              max={initialData.stats.max}
+              value={initialDc}
+              class="dl-dc-number"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 5 Columns: Live Roll Tray, 6 Metrics, Percentiles, CLI Sync -->
+      <div class="dl-right">
+        <!-- 1. Live Roll Tray -->
+        <div class="dl-card dl-tray-card">
+          <div class="dl-tray-head">
+            <span class="dl-card-kicker">Live Roll Tray</span>
+            <button type="button" id="dl-reroll-btn" class="dl-reroll-btn">
+              Re-roll
+            </button>
+          </div>
+
+          <div class="dl-tray-result-block" id="dl-tray-a-block">
+            <div class="dl-total-row">
+              <div class="dl-total-left">
+                <span id="dl-tray-a-tag" class="dl-tag-a" hidden>A</span>
+                <span id="dl-total-a" class="dl-total-num">{initialData.rollResult.total}</span>
+              </div>
+              <span id="dl-roll-note-a" class="dl-roll-note">
+                {initialData.rollResult.groups.map((g) => g.expression).join(' + ') || initialExpr}
+              </span>
+            </div>
+            <div id="dl-dice-a" class="dl-dice-row" aria-label="Rolled dice for expression A">
+              {initialData.rollResult.groups.flatMap((g) => g.dice).map((d) => (
+                <span
+                  class:list={[
+                    'dl-die-chip',
+                    !d.kept && 'is-dropped',
+                    d.exploded && 'is-exploded',
+                    d.critical === 'success' && 'is-crit',
+                    d.critical === 'failure' && 'is-fumble',
+                  ]}
+                  title={d.kept ? (d.exploded ? 'Exploded die' : 'Kept die') : 'Dropped die'}
+                >
+                  {d.value}
+                  {d.exploded && <sup class="dl-die-mark">!</sup>}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <!-- Second tray shown in Compare A vs B mode -->
+          <div class="dl-tray-result-block dl-tray-b-block" id="dl-tray-b-block" hidden>
+            <div class="dl-total-row">
+              <div class="dl-total-left">
+                <span class="dl-tag-b">B</span>
+                <span id="dl-total-b" class="dl-total-num">0</span>
+              </div>
+              <span id="dl-roll-winner" class="dl-roll-winner"></span>
+            </div>
+            <div id="dl-dice-b" class="dl-dice-row" aria-label="Rolled dice for expression B"></div>
+          </div>
+        </div>
+
+        <!-- 2. 6-Metric Stats Grid -->
+        <div class="dl-metrics-grid" id="dl-metrics-grid">
+          <div class="dl-metric-box">
+            <span class="dl-metric-label">Mean</span>
+            <span id="dl-stat-mean" class="dl-metric-val">{initialData.stats.mean.toFixed(2)}</span>
+          </div>
+          <div class="dl-metric-box">
+            <span class="dl-metric-label">Std Dev</span>
+            <span id="dl-stat-std" class="dl-metric-val">{initialData.stats.stddev.toFixed(2)}</span>
+          </div>
+          <div class="dl-metric-box">
+            <span class="dl-metric-label">Median</span>
+            <span id="dl-stat-median" class="dl-metric-val">{initialData.stats.median}</span>
+          </div>
+          <div class="dl-metric-box">
+            <span class="dl-metric-label">Mode</span>
+            <span id="dl-stat-mode" class="dl-metric-val">{initialData.stats.mode}</span>
+          </div>
+          <div class="dl-metric-box">
+            <span class="dl-metric-label">Min&ndash;Max</span>
+            <span id="dl-stat-minmax" class="dl-metric-val">{initialData.stats.min}&ndash;{initialData.stats.max}</span>
+          </div>
+          <div class="dl-metric-box">
+            <span class="dl-metric-label">Entropy</span>
+            <span id="dl-stat-entropy" class="dl-metric-val">{initialData.stats.entropy.toFixed(2)} b</span>
+          </div>
+        </div>
+
+        <!-- 3. Percentile Pills -->
+        <div class="dl-card dl-pct-card">
+          <span class="dl-card-kicker">Percentiles</span>
+          <div id="dl-percentiles-row" class="dl-pct-grid">
+            {percentileKeys.map((k) => (
+              <div class="dl-pct-pill">
+                <span class="dl-pct-k">P{k}</span>
+                <span class="dl-pct-v">{initialData.stats.percentiles[k] ?? initialData.stats.max}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- 4. Live-Synced Copyable CLI Bar -->
+        <div class="dl-card dl-cli-card">
+          <code id="dl-cli-cmd" class="dl-cli-cmd">{initialCli}</code>
+          <button type="button" id="dl-cli-copy" class="dl-copy-btn" aria-label="Copy CLI command">
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p id="dl-live-status" class="sr-only" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<script>
+  import {
+    evaluateSingle,
+    evaluateCompare,
+    rerollExpression,
+    buildHistogramBuckets,
+    buildCliCommand,
+    parseSeedInput,
+    type AnalyzedExpression,
+    type HistogramBucket,
+    type RollResult,
+  } from '../lib/dice-lab-core.mjs';
+
+  (function initDiceLab() {
+    const shell = document.querySelector('.dl-shell');
+    if (!shell) return;
+
+    const form = document.getElementById('dl-form') as HTMLFormElement | null;
+    const exprAInput = document.getElementById('dl-expr-a') as HTMLInputElement | null;
+    const exprBInput = document.getElementById('dl-expr-b') as HTMLInputElement | null;
+    const seedInput = document.getElementById('dl-seed-input') as HTMLInputElement | null;
+    const wrapA = document.getElementById('dl-wrap-a');
+    const wrapB = document.getElementById('dl-wrap-b');
+    const colB = document.getElementById('dl-col-b');
+    const labelA = document.getElementById('dl-label-a');
+    const swapBtn = document.getElementById('dl-swap-btn');
+    const errA = document.getElementById('dl-error-a');
+    const errB = document.getElementById('dl-error-b');
+    const seedWrap = document.getElementById('dl-seed-wrap');
+    const errSeed = document.getElementById('dl-seed-error');
+
+    const modeTabs = document.getElementById('dl-mode-tabs');
+    const singlePresetsEl = document.getElementById('dl-single-presets');
+    const comparePresetsEl = document.getElementById('dl-compare-presets');
+    const presetsHint = document.getElementById('dl-presets-hint');
+
+    const honestyBadge = document.getElementById('dl-honesty-badge');
+    const honestyText = document.getElementById('dl-honesty-text');
+
+    const contestBanner = document.getElementById('dl-contest-banner');
+    const contestMargin = document.getElementById('dl-contest-margin');
+    const contestBar = document.getElementById('dl-contest-bar');
+    const barA = document.getElementById('dl-bar-a') as HTMLElement | null;
+    const barTie = document.getElementById('dl-bar-tie') as HTMLElement | null;
+    const barB = document.getElementById('dl-bar-b') as HTMLElement | null;
+    const pAWinsEl = document.getElementById('dl-p-a-wins');
+    const pTieEl = document.getElementById('dl-p-tie');
+    const pBWinsEl = document.getElementById('dl-p-b-wins');
+
+    const chartCard = document.getElementById('dl-chart-card');
+    const chartSub = document.getElementById('dl-chart-subtitle');
+    const hoverReadout = document.getElementById('dl-hover-readout');
+    const svgEl = document.getElementById('dl-histogram-svg');
+    const srTbody = document.getElementById('dl-sr-tbody');
+    const legPass = document.getElementById('dl-leg-pass');
+    const legALabel = document.getElementById('dl-leg-a-label');
+    const legB = document.getElementById('dl-leg-b');
+    const breakevenEl = document.getElementById('dl-breakeven');
+
+    const dcSlider = document.getElementById('dl-dc-slider') as HTMLInputElement | null;
+    const dcNumber = document.getElementById('dl-dc-number') as HTMLInputElement | null;
+    const dcReadout = document.getElementById('dl-dc-readout');
+
+    const rerollBtn = document.getElementById('dl-reroll-btn');
+    const trayATag = document.getElementById('dl-tray-a-tag');
+    const totalAEl = document.getElementById('dl-total-a');
+    const noteAEl = document.getElementById('dl-roll-note-a');
+    const diceAEl = document.getElementById('dl-dice-a');
+    const trayBBlock = document.getElementById('dl-tray-b-block');
+    const totalBEl = document.getElementById('dl-total-b');
+    const rollWinnerEl = document.getElementById('dl-roll-winner');
+    const diceBEl = document.getElementById('dl-dice-b');
+
+    const statMean = document.getElementById('dl-stat-mean');
+    const statStd = document.getElementById('dl-stat-std');
+    const statMedian = document.getElementById('dl-stat-median');
+    const statMode = document.getElementById('dl-stat-mode');
+    const statMinMax = document.getElementById('dl-stat-minmax');
+    const statEntropy = document.getElementById('dl-stat-entropy');
+    const pctRow = document.getElementById('dl-percentiles-row');
+
+    const cliCmdEl = document.getElementById('dl-cli-cmd');
+    const cliCopyBtn = document.getElementById('dl-cli-copy') as HTMLButtonElement | null;
+    const liveStatus = document.getElementById('dl-live-status');
+
+    if (!exprAInput || !exprBInput || !seedInput || !svgEl || !dcSlider || !dcNumber) return;
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const CHART_W = 640;
+    const CHART_H = 264;
+    const PAD_L = 46;
+    const PAD_R = 16;
+    const PAD_T = 22;
+    const PAD_B = 34;
+    const PLOT_W = CHART_W - PAD_L - PAD_R;
+    const PLOT_H = CHART_H - PAD_T - PAD_B;
+    const PERCENTILES = [10, 25, 50, 75, 90, 95];
+
+    const state: {
+      mode: 'analyze' | 'compare';
+      lastFocused: 'a' | 'b';
+      dc: number;
+      minDc: number;
+      maxDc: number;
+      lastA: AnalyzedExpression | null;
+      lastB: AnalyzedExpression | null;
+      buckets: HistogramBucket[];
+      activeBucketIdx: number;
+    } = {
+      mode: 'analyze',
+      lastFocused: 'a',
+      dc: Number(dcSlider.value) || 12,
+      minDc: Number(dcSlider.min) || 3,
+      maxDc: Number(dcSlider.max) || 18,
+      lastA: null,
+      lastB: null,
+      buckets: [],
+      activeBucketIdx: 0,
+    };
+
+    function announce(msg: string) {
+      if (!liveStatus) return;
+      liveStatus.textContent = '';
+      requestAnimationFrame(() => {
+        liveStatus.textContent = msg;
+      });
+    }
+
+    function setFieldError(
+      input: HTMLInputElement,
+      wrap: Element | null,
+      errEl: Element | null,
+      msg?: string,
+    ) {
+      const hasErr = Boolean(msg);
+      input.setAttribute('aria-invalid', hasErr ? 'true' : 'false');
+      wrap?.classList.toggle('is-invalid', hasErr);
+      if (errEl) {
+        errEl.textContent = msg || '';
+        (errEl as HTMLElement).hidden = !hasErr;
+      }
+    }
+
+    function clearPresetHighlight() {
+      document.querySelectorAll('#dl-single-presets .dl-preset-chip').forEach((btn) => {
+        btn.classList.remove('is-active');
+        btn.setAttribute('aria-pressed', 'false');
+      });
+    }
+
+    function syncPresetHighlight(expr: string) {
+      const cleaned = expr.trim();
+      document.querySelectorAll('#dl-single-presets .dl-preset-chip').forEach((btn) => {
+        const match = btn.getAttribute('data-preset-expr') === cleaned;
+        btn.classList.toggle('is-active', match);
+        btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+      });
+    }
+
+    function renderDiceChips(container: Element | null, result: RollResult) {
+      if (!container) return;
+      const dice = result.groups.flatMap((g) => g.dice);
+      if (dice.length === 0) {
+        const constant = document.createElement('span');
+        constant.className = 'dl-die-chip is-constant';
+        constant.textContent = `Const ${result.total}`;
+        container.replaceChildren(constant);
+        return;
+      }
+      const maxChips = 28;
+      const shown = dice.slice(0, maxChips);
+      const nodes: HTMLElement[] = shown.map((d) => {
+        const chip = document.createElement('span');
+        const classes = ['dl-die-chip'];
+        if (!d.kept) classes.push('is-dropped');
+        if (d.exploded) classes.push('is-exploded');
+        if (d.critical === 'success') classes.push('is-crit');
+        if (d.critical === 'failure') classes.push('is-fumble');
+        chip.className = classes.join(' ');
+        const notes: string[] = [d.kept ? 'Kept' : 'Dropped'];
+        if (d.exploded) notes.push('Exploded');
+        if (d.rerolledFrom !== undefined) notes.push(`Rerolled from ${d.rerolledFrom}`);
+        if (d.critical === 'success') notes.push('Critical success');
+        if (d.critical === 'failure') notes.push('Critical failure');
+        chip.title = notes.join(' · ');
+        chip.textContent = String(d.value);
+        if (d.exploded) {
+          const sup = document.createElement('sup');
+          sup.className = 'dl-die-mark';
+          sup.textContent = '!';
+          chip.appendChild(sup);
+        } else if (d.rerolledFrom !== undefined) {
+          const sup = document.createElement('sup');
+          sup.className = 'dl-die-mark';
+          sup.textContent = 'r';
+          chip.appendChild(sup);
+        }
+        return chip;
+      });
+      if (dice.length > maxChips) {
+        const more = document.createElement('span');
+        more.className = 'dl-die-more';
+        more.textContent = `+${dice.length - maxChips} more`;
+        nodes.push(more);
+      }
+      container.replaceChildren(...nodes);
+    }
+
+    function renderRollTrays(rollA: RollResult, rollB: RollResult | null) {
+      if (totalAEl) totalAEl.textContent = String(rollA.total);
+      if (noteAEl) {
+        noteAEl.textContent =
+          rollA.groups.map((g) => g.expression).join(' + ') || rollA.expression;
+      }
+      renderDiceChips(diceAEl, rollA);
+
+      if (trayATag) trayATag.hidden = !rollB;
+      if (trayBBlock) trayBBlock.hidden = !rollB;
+
+      if (rollB) {
+        if (totalBEl) totalBEl.textContent = String(rollB.total);
+        renderDiceChips(diceBEl, rollB);
+        if (rollWinnerEl) {
+          const diff = rollA.total - rollB.total;
+          if (diff > 0) {
+            rollWinnerEl.textContent = `A wins (+${diff})`;
+            rollWinnerEl.className = 'dl-roll-winner is-a';
+          } else if (diff < 0) {
+            rollWinnerEl.textContent = `B wins (+${Math.abs(diff)})`;
+            rollWinnerEl.className = 'dl-roll-winner is-b';
+          } else {
+            rollWinnerEl.textContent = 'Tie (0)';
+            rollWinnerEl.className = 'dl-roll-winner is-tie';
+          }
+        }
+      }
+    }
+
+    function formatHoverBucket(b: HistogramBucket): string {
+      if (state.mode === 'compare') {
+        return `X = ${b.label} · A: ${(b.pA * 100).toFixed(2)}% · B: ${(b.pB * 100).toFixed(2)}%`;
+      }
+      return `X = ${b.label} · P(=): ${(b.pA * 100).toFixed(2)}% · P(>= ${b.lo}): ${(b.atLeastA * 100).toFixed(2)}%`;
+    }
+
+    function resetHoverReadout() {
+      if (hoverReadout) {
+        hoverReadout.textContent = 'Hover or focus a bar for exact P(X)';
+      }
+    }
+
+    function updateDcDisplay() {
+      if (!state.lastA || !dcReadout) return;
+      const dc = state.dc;
+      if (state.mode === 'compare' && state.lastB) {
+        const pA = (state.lastA.probabilityAtLeast(dc) * 100).toFixed(2);
+        const pB = (state.lastB.probabilityAtLeast(dc) * 100).toFixed(2);
+        dcReadout.textContent = `P(>= ${dc}): A ${pA}% · B ${pB}%`;
+      } else {
+        const pA = (state.lastA.probabilityAtLeast(dc) * 100).toFixed(2);
+        dcReadout.textContent = `P(X >= ${dc}) = ${pA}%`;
+      }
+    }
+
+    function svgNode(tag: string, attrs: Record<string, string | number>): SVGElement {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+      return el;
+    }
+
+    function renderHistogram() {
+      if (!svgEl || !state.lastA) return;
+      const buckets = state.buckets;
+      if (buckets.length === 0) return;
+
+      const isCompare = state.mode === 'compare' && Boolean(state.lastB);
+      const maxP = Math.max(
+        ...buckets.map((b) => Math.max(b.pA, isCompare ? b.pB : 0)),
+        0.0001,
+      );
+      const yMax = Math.min(1, Math.ceil(maxP * 1.15 * 20) / 20 || 0.2);
+      const yFor = (p: number) => PAD_T + PLOT_H - (p / yMax) * PLOT_H;
+      const bandW = PLOT_W / buckets.length;
+
+      const children: SVGElement[] = [];
+
+      // Grid lines
+      for (const frac of [0, 0.25, 0.5, 0.75, 1]) {
+        const p = yMax * frac;
+        const y = yFor(p);
+        children.push(
+          svgNode('line', {
+            x1: PAD_L,
+            y1: y.toFixed(1),
+            x2: CHART_W - PAD_R,
+            y2: y.toFixed(1),
+            stroke: '#282b31',
+            'stroke-width': 1,
+          }),
+        );
+        const txt = svgNode('text', {
+          x: PAD_L - 8,
+          y: (y + 4).toFixed(1),
+          'text-anchor': 'end',
+          fill: '#92969e',
+          'font-size': 11,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+        });
+        txt.textContent = `${Math.round(p * 100)}%`;
+        children.push(txt);
+      }
+
+      // Outcome bars
+      const clampedActive = Math.min(state.activeBucketIdx, buckets.length - 1);
+      buckets.forEach((b, i) => {
+        const groupX = PAD_L + i * bandW;
+        if (isCompare) {
+          const innerPad = Math.max(1, bandW * 0.1);
+          const halfW = Math.max(3, (bandW - innerPad * 2 - 2) / 2);
+          const yA = yFor(b.pA);
+          const hA = b.pA > 0 ? Math.max(1.5, PAD_T + PLOT_H - yA) : 0;
+          const yB = yFor(b.pB);
+          const hB = b.pB > 0 ? Math.max(1.5, PAD_T + PLOT_H - yB) : 0;
+
+          if (hA > 0) {
+            children.push(
+              svgNode('rect', {
+                class: 'dl-bar-visual',
+                x: (groupX + innerPad).toFixed(1),
+                y: yA.toFixed(1),
+                width: halfW.toFixed(1),
+                height: hA.toFixed(1),
+                rx: 1.5,
+                fill: '#909cff',
+              }),
+            );
+          }
+          if (hB > 0) {
+            children.push(
+              svgNode('rect', {
+                class: 'dl-bar-visual',
+                x: (groupX + innerPad + halfW + 2).toFixed(1),
+                y: yB.toFixed(1),
+                width: halfW.toFixed(1),
+                height: hB.toFixed(1),
+                rx: 1.5,
+                fill: '#e09964',
+              }),
+            );
+          }
+          // Full-column transparent hit/focus target so keyboard + touch inspect BOTH A & B together
+          children.push(
+            svgNode('rect', {
+              class: 'dl-bar dl-bar-hit',
+              x: groupX.toFixed(1),
+              y: PAD_T,
+              width: Math.max(6, bandW).toFixed(1),
+              height: PLOT_H,
+              fill: 'transparent',
+              role: 'graphics-symbol',
+              tabindex: i === clampedActive ? 0 : -1,
+              'data-bucket-idx': i,
+              'aria-label': `Value ${b.label}: A ${(b.pA * 100).toFixed(2)}%, B ${(b.pB * 100).toFixed(2)}%`,
+            }),
+          );
+        } else {
+          const x = groupX + Math.max(1, bandW * 0.14);
+          const w = Math.max(4, bandW * 0.72);
+          const y = yFor(b.pA);
+          const h = b.pA > 0 ? Math.max(1.5, PAD_T + PLOT_H - y) : 1;
+          const pass = b.lo >= state.dc;
+          children.push(
+            svgNode('rect', {
+              class: 'dl-bar',
+              x: x.toFixed(1),
+              y: y.toFixed(1),
+              width: w.toFixed(1),
+              height: h.toFixed(1),
+              rx: 2,
+              fill: pass ? '#77cc90' : '#909cff',
+              role: 'graphics-symbol',
+              tabindex: i === clampedActive ? 0 : -1,
+              'data-bucket-idx': i,
+              'aria-label': `Value ${b.label}: ${(b.pA * 100).toFixed(2)}%, at least ${b.lo}: ${(b.atLeastA * 100).toFixed(2)}%`,
+            }),
+          );
+        }
+      });
+
+      // Mean line(s)
+      const firstLo = buckets[0]!.lo;
+      const lastHi = buckets[buckets.length - 1]!.hi;
+      const totalSpan = Math.max(1, lastHi - firstLo + 1);
+      const xForVal = (val: number) =>
+        PAD_L + Math.max(0, Math.min(1, (val - firstLo + 0.5) / totalSpan)) * PLOT_W;
+
+      const meanAX = xForVal(state.lastA.stats.mean);
+      const meanBX = isCompare && state.lastB ? xForVal(state.lastB.stats.mean) : null;
+      const closeMeans = meanBX !== null && Math.abs(meanBX - meanAX) < 64;
+      const aAnchorLeft = closeMeans && meanAX <= (meanBX ?? meanAX) && meanAX > PAD_L + 66;
+
+      children.push(
+        svgNode('line', {
+          x1: meanAX.toFixed(1),
+          y1: PAD_T,
+          x2: meanAX.toFixed(1),
+          y2: PAD_T + PLOT_H,
+          stroke: isCompare ? '#909cff' : '#eff1f4',
+          'stroke-width': 1.5,
+          'stroke-dasharray': '4 3',
+        }),
+      );
+      const meanATxt = svgNode('text', {
+        x: (aAnchorLeft ? meanAX - 6 : Math.min(CHART_W - PAD_R - 72, meanAX + 5)).toFixed(1),
+        y: PAD_T + 11,
+        'text-anchor': aAnchorLeft ? 'end' : 'start',
+        fill: isCompare ? '#909cff' : '#eff1f4',
+        'font-size': 11,
+        'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+      });
+      meanATxt.textContent = isCompare
+        ? `A ${state.lastA.stats.mean.toFixed(2)}`
+        : `Mean ${state.lastA.stats.mean.toFixed(2)}`;
+      children.push(meanATxt);
+
+      if (isCompare && state.lastB && meanBX !== null) {
+        const bAnchorLeft = closeMeans && meanBX < meanAX && meanBX > PAD_L + 66;
+        children.push(
+          svgNode('line', {
+            x1: meanBX.toFixed(1),
+            y1: PAD_T,
+            x2: meanBX.toFixed(1),
+            y2: PAD_T + PLOT_H,
+            stroke: '#e09964',
+            'stroke-width': 1.5,
+            'stroke-dasharray': '3 3',
+          }),
+        );
+        const meanBTxt = svgNode('text', {
+          x: (bAnchorLeft ? meanBX - 6 : Math.min(CHART_W - PAD_R - 72, meanBX + 5)).toFixed(1),
+          y: closeMeans ? PAD_T + 11 : PAD_T + 25,
+          'text-anchor': bAnchorLeft ? 'end' : 'start',
+          fill: '#e09964',
+          'font-size': 11,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+        });
+        meanBTxt.textContent = `B ${state.lastB.stats.mean.toFixed(2)}`;
+        children.push(meanBTxt);
+      }
+
+      // X-axis tick labels
+      const labelStep = Math.max(1, Math.ceil(buckets.length / 14));
+      buckets.forEach((b, i) => {
+        if (i % labelStep !== 0 && i !== buckets.length - 1) return;
+        const cx = PAD_L + i * bandW + bandW / 2;
+        const txt = svgNode('text', {
+          x: cx.toFixed(1),
+          y: CHART_H - 10,
+          'text-anchor': 'middle',
+          fill: '#a8abb0',
+          'font-size': 11,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+        });
+        txt.textContent = b.label;
+        children.push(txt);
+      });
+
+      svgEl.replaceChildren(...children);
+      svgEl.setAttribute(
+        'aria-label',
+        isCompare && state.lastB
+          ? `Probability distribution comparing ${state.lastA.expression} and ${state.lastB.expression}. Use Left and Right arrow keys to inspect each outcome.`
+          : `Probability distribution histogram for ${state.lastA.expression}. Use Left and Right arrow keys to inspect each outcome.`,
+      );
+
+      // Update sr-only table
+      if (srTbody) {
+        const rows = buckets.map((b) => {
+          const tr = document.createElement('tr');
+          const c1 = document.createElement('td');
+          c1.textContent = b.label;
+          const c2 = document.createElement('td');
+          c2.textContent = isCompare
+            ? `A ${(b.pA * 100).toFixed(2)}% / B ${(b.pB * 100).toFixed(2)}%`
+            : `${(b.pA * 100).toFixed(2)}%`;
+          const c3 = document.createElement('td');
+          c3.textContent = isCompare
+            ? `A ${(b.atLeastA * 100).toFixed(2)}% / B ${(b.atLeastB * 100).toFixed(2)}%`
+            : `${(b.atLeastA * 100).toFixed(2)}%`;
+          tr.append(c1, c2, c3);
+          return tr;
+        });
+        srTbody.replaceChildren(...rows);
+      }
+    }
+
+    function renderStats(a: AnalyzedExpression, b: AnalyzedExpression | null) {
+      if (b) {
+        if (statMean) statMean.textContent = `${a.stats.mean.toFixed(2)} / ${b.stats.mean.toFixed(2)}`;
+        if (statStd) statStd.textContent = `${a.stats.stddev.toFixed(2)} / ${b.stats.stddev.toFixed(2)}`;
+        if (statMedian) statMedian.textContent = `${a.stats.median} / ${b.stats.median}`;
+        if (statMode) statMode.textContent = `${a.stats.mode} / ${b.stats.mode}`;
+        if (statMinMax)
+          statMinMax.textContent = `${a.stats.min}–${a.stats.max} vs ${b.stats.min}–${b.stats.max}`;
+        if (statEntropy)
+          statEntropy.textContent = `${a.stats.entropy.toFixed(2)} / ${b.stats.entropy.toFixed(2)}`;
+      } else {
+        if (statMean) statMean.textContent = a.stats.mean.toFixed(2);
+        if (statStd) statStd.textContent = a.stats.stddev.toFixed(2);
+        if (statMedian) statMedian.textContent = String(a.stats.median);
+        if (statMode) statMode.textContent = String(a.stats.mode);
+        if (statMinMax) statMinMax.textContent = `${a.stats.min}–${a.stats.max}`;
+        if (statEntropy) statEntropy.textContent = `${a.stats.entropy.toFixed(2)} b`;
+      }
+
+      if (pctRow) {
+        const pills = PERCENTILES.map((k) => {
+          const pill = document.createElement('div');
+          pill.className = 'dl-pct-pill';
+          const pk = document.createElement('span');
+          pk.className = 'dl-pct-k';
+          pk.textContent = `P${k}`;
+          const pv = document.createElement('span');
+          pv.className = 'dl-pct-v';
+          const va = a.stats.percentiles[k] ?? a.stats.max;
+          pv.textContent = b ? `${va}/${b.stats.percentiles[k] ?? b.stats.max}` : String(va);
+          pill.append(pk, pv);
+          return pill;
+        });
+        pctRow.replaceChildren(...pills);
+      }
+    }
+
+    function updateAll(keepDcIfInRange = false) {
+      const seedParsed = parseSeedInput(seedInput.value);
+      setFieldError(seedInput, seedWrap, errSeed, seedParsed.valid ? undefined : seedParsed.error);
+      if (!seedParsed.valid) {
+        chartCard?.classList.add('is-stale');
+        return;
+      }
+
+      if (state.mode === 'analyze') {
+        setFieldError(exprBInput, wrapB, errB, undefined);
+        const res = evaluateSingle(exprAInput.value, seedParsed.seed);
+        if (!res.ok) {
+          setFieldError(exprAInput, wrapA, errA, res.error);
+          chartCard?.classList.add('is-stale');
+          return;
+        }
+        setFieldError(exprAInput, wrapA, errA, undefined);
+        chartCard?.classList.remove('is-stale');
+
+        state.lastA = res.data;
+        state.lastB = null;
+        state.minDc = res.data.stats.min;
+        state.maxDc = res.data.stats.max;
+        if (!keepDcIfInRange || state.dc < state.minDc || state.dc > state.maxDc) {
+          state.dc = res.defaultDc;
+        }
+        dcSlider.min = String(state.minDc);
+        dcSlider.max = String(state.maxDc);
+        dcSlider.value = String(state.dc);
+        dcNumber.min = String(state.minDc);
+        dcNumber.max = String(state.maxDc);
+        dcNumber.value = String(state.dc);
+
+        state.buckets = buildHistogramBuckets(res.data.distribution, null);
+        state.activeBucketIdx = 0;
+
+        if (honestyBadge) {
+          honestyBadge.setAttribute('data-exact', res.honesty.isExact ? 'true' : 'false');
+          honestyBadge.title = res.honesty.detail;
+        }
+        if (honestyText) honestyText.textContent = res.honesty.label;
+        if (contestBanner) contestBanner.hidden = true;
+        if (chartSub) chartSub.textContent = `PMF · ${res.data.expression}`;
+        if (legPass) legPass.hidden = false;
+        if (legALabel) legALabel.textContent = 'Below DC';
+        if (legB) legB.hidden = true;
+        if (breakevenEl) breakevenEl.textContent = `65% break-even target: DC ${res.data.breakeven65}`;
+
+        renderHistogram();
+        updateDcDisplay();
+        renderRollTrays(res.data.rollResult, null);
+        renderStats(res.data, null);
+        if (cliCmdEl) {
+          cliCmdEl.textContent = buildCliCommand('analyze', res.data.expression, '', seedParsed.seed);
+        }
+        resetHoverReadout();
+      } else {
+        const res = evaluateCompare(exprAInput.value, exprBInput.value, seedParsed.seed);
+        if (!res.ok) {
+          setFieldError(exprAInput, wrapA, errA, res.errorA);
+          setFieldError(exprBInput, wrapB, errB, res.errorB);
+          chartCard?.classList.add('is-stale');
+          return;
+        }
+        setFieldError(exprAInput, wrapA, errA, undefined);
+        setFieldError(exprBInput, wrapB, errB, undefined);
+        chartCard?.classList.remove('is-stale');
+
+        state.lastA = res.a;
+        state.lastB = res.b;
+        state.minDc = Math.min(res.a.stats.min, res.b.stats.min);
+        state.maxDc = Math.max(res.a.stats.max, res.b.stats.max);
+        if (!keepDcIfInRange || state.dc < state.minDc || state.dc > state.maxDc) {
+          state.dc = res.defaultDc;
+        }
+        dcSlider.min = String(state.minDc);
+        dcSlider.max = String(state.maxDc);
+        dcSlider.value = String(state.dc);
+        dcNumber.min = String(state.minDc);
+        dcNumber.max = String(state.maxDc);
+        dcNumber.value = String(state.dc);
+
+        state.buckets = buildHistogramBuckets(res.a.distribution, res.b.distribution);
+        state.activeBucketIdx = 0;
+
+        if (honestyBadge) {
+          honestyBadge.setAttribute('data-exact', res.honesty.isExact ? 'true' : 'false');
+          honestyBadge.title = res.honesty.detail;
+        }
+        if (honestyText) honestyText.textContent = res.honesty.label;
+
+        // Contest verdict banner
+        const pA = res.comparison.pAGreater * 100;
+        const pT = res.comparison.pEqual * 100;
+        const pB = res.comparison.pBGreater * 100;
+        if (contestBanner) contestBanner.hidden = false;
+        if (barA) barA.style.width = `${pA.toFixed(2)}%`;
+        if (barTie) barTie.style.width = `${pT.toFixed(2)}%`;
+        if (barB) barB.style.width = `${pB.toFixed(2)}%`;
+        if (pAWinsEl) pAWinsEl.textContent = `${pA.toFixed(2)}%`;
+        if (pTieEl) pTieEl.textContent = `${pT.toFixed(2)}%`;
+        if (pBWinsEl) pBWinsEl.textContent = `${pB.toFixed(2)}%`;
+        if (contestMargin) {
+          const sign = res.meanMargin >= 0 ? '+' : '';
+          contestMargin.textContent = `Mean margin (A − B): ${sign}${res.meanMargin.toFixed(2)}`;
+        }
+        if (contestBar) {
+          contestBar.setAttribute(
+            'aria-label',
+            `A wins ${pA.toFixed(1)}%, tie ${pT.toFixed(1)}%, B wins ${pB.toFixed(1)}%`,
+          );
+        }
+
+        if (chartSub) chartSub.textContent = `${res.a.expression} vs ${res.b.expression}`;
+        if (legPass) legPass.hidden = true;
+        if (legALabel) legALabel.textContent = `A: ${res.a.expression}`;
+        if (legB) {
+          legB.hidden = false;
+          const span = legB.querySelector('span:last-child');
+          if (span) span.textContent = `B: ${res.b.expression}`;
+        }
+        if (breakevenEl) {
+          breakevenEl.textContent = `65% target: A DC ${res.a.breakeven65} · B DC ${res.b.breakeven65}`;
+        }
+
+        renderHistogram();
+        updateDcDisplay();
+        renderRollTrays(res.a.rollResult, res.b.rollResult);
+        renderStats(res.a, res.b);
+        if (cliCmdEl) {
+          cliCmdEl.textContent = buildCliCommand('compare', res.a.expression, res.b.expression);
+        }
+        resetHoverReadout();
+      }
+    }
+
+    function setMode(nextMode: 'analyze' | 'compare') {
+      state.mode = nextMode;
+      const isCompare = nextMode === 'compare';
+
+      document.querySelectorAll('#dl-mode-tabs [role="tab"]').forEach((tab) => {
+        const active = tab.getAttribute('data-mode') === nextMode;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.setAttribute('tabindex', active ? '0' : '-1');
+        tab.classList.toggle('is-active', active);
+      });
+
+      if (colB) colB.hidden = !isCompare;
+      if (labelA) labelA.hidden = !isCompare;
+      if (swapBtn) swapBtn.hidden = !isCompare;
+      if (comparePresetsEl) comparePresetsEl.hidden = !isCompare;
+      if (presetsHint) presetsHint.textContent = isCompare ? `Presets (${state.lastFocused.toUpperCase()})` : 'Presets';
+
+      if (isCompare && exprAInput.value.trim() === '4d6kh3' && exprBInput.value.trim() === '1d12+6') {
+        exprAInput.value = '2d6+5';
+        clearPresetHighlight();
+      }
+      updateAll(false);
+      announce(isCompare ? 'Switched Dice Lab to Compare A vs B mode.' : 'Switched Dice Lab to Analyze and Roll mode.');
+    }
+
+    // Mode tabs click + keyboard roving tabindex
+    if (modeTabs) {
+      modeTabs.addEventListener('click', (e) => {
+        const tab = (e.target as Element).closest('[data-mode]');
+        if (!tab) return;
+        const m = tab.getAttribute('data-mode');
+        if (m === 'analyze' || m === 'compare') setMode(m);
+      });
+      modeTabs.addEventListener('keydown', (e) => {
+        const tabs = Array.from(modeTabs.querySelectorAll<HTMLElement>('[role="tab"]'));
+        const idx = tabs.indexOf(document.activeElement as HTMLElement);
+        if (idx === -1) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
+          e.preventDefault();
+          const next =
+            e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? tabs.length - 1
+                : (idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+          tabs[next]?.focus();
+          const m = tabs[next]?.getAttribute('data-mode');
+          if (m === 'analyze' || m === 'compare') setMode(m);
+        }
+      });
+    }
+
+    exprAInput.addEventListener('focus', () => {
+      state.lastFocused = 'a';
+      if (state.mode === 'compare' && presetsHint) presetsHint.textContent = 'Presets (A)';
+    });
+    exprBInput.addEventListener('focus', () => {
+      state.lastFocused = 'b';
+      if (state.mode === 'compare' && presetsHint) presetsHint.textContent = 'Presets (B)';
+    });
+
+    exprAInput.addEventListener('input', () => {
+      syncPresetHighlight(exprAInput.value);
+    });
+    exprBInput.addEventListener('input', () => {
+      if (state.lastFocused === 'b') syncPresetHighlight(exprBInput.value);
+    });
+
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        updateAll(true);
+        if (state.lastA) {
+          announce(`Rolled ${state.lastA.expression}: total ${state.lastA.rollResult.total}.`);
+        }
+      });
+    }
+
+    if (swapBtn) {
+      swapBtn.addEventListener('click', () => {
+        const tmp = exprAInput.value;
+        exprAInput.value = exprBInput.value;
+        exprBInput.value = tmp;
+        updateAll(true);
+        announce('Swapped expressions A and B.');
+      });
+    }
+
+    if (singlePresetsEl) {
+      singlePresetsEl.addEventListener('click', (e) => {
+        const btn = (e.target as Element).closest('[data-preset-expr]');
+        if (!btn) return;
+        const expr = btn.getAttribute('data-preset-expr') || '4d6kh3';
+        if (state.mode === 'compare' && state.lastFocused === 'b') {
+          exprBInput.value = expr;
+        } else {
+          exprAInput.value = expr;
+        }
+        syncPresetHighlight(expr);
+        updateAll(false);
+        announce(`Loaded preset ${expr}.`);
+      });
+    }
+
+    if (comparePresetsEl) {
+      comparePresetsEl.addEventListener('click', (e) => {
+        const btn = (e.target as Element).closest('[data-compare-a]');
+        if (!btn) return;
+        exprAInput.value = btn.getAttribute('data-compare-a') || '2d6+5';
+        exprBInput.value = btn.getAttribute('data-compare-b') || '1d12+6';
+        clearPresetHighlight();
+        updateAll(false);
+        announce(`Loaded matchup ${exprAInput.value} versus ${exprBInput.value}.`);
+      });
+    }
+
+    if (rerollBtn) {
+      rerollBtn.addEventListener('click', () => {
+        if (!state.lastA) return;
+        const seedParsed = parseSeedInput(seedInput.value);
+        setFieldError(seedInput, seedWrap, errSeed, seedParsed.valid ? undefined : seedParsed.error);
+        if (!seedParsed.valid) return;
+        try {
+          const rA = rerollExpression(state.lastA.expression, seedParsed.seed);
+          const rB =
+            state.mode === 'compare' && state.lastB
+              ? rerollExpression(
+                  state.lastB.expression,
+                  seedParsed.seed !== undefined ? seedParsed.seed + 1 : undefined,
+                )
+              : null;
+          state.lastA.rollResult = rA;
+          if (state.lastB && rB) state.lastB.rollResult = rB;
+          renderRollTrays(rA, rB);
+          announce(
+            rB
+              ? `Re-rolled: A got ${rA.total}, B got ${rB.total}.`
+              : `Re-rolled ${state.lastA.expression}: total ${rA.total}.`,
+          );
+        } catch {
+          updateAll(true);
+        }
+      });
+    }
+
+    // Target DC slider + clamped number sync
+    function applyDc(nextVal: number, syncInput = true) {
+      const clamped = Math.max(state.minDc, Math.min(state.maxDc, Math.round(nextVal)));
+      state.dc = clamped;
+      dcSlider.value = String(clamped);
+      if (syncInput) dcNumber.value = String(clamped);
+      updateDcDisplay();
+      if (state.mode === 'analyze') renderHistogram();
+    }
+
+    dcSlider.addEventListener('input', () => {
+      applyDc(Number(dcSlider.value), true);
+    });
+    dcNumber.addEventListener('input', () => {
+      const parsed = Number(dcNumber.value);
+      if (Number.isFinite(parsed)) applyDc(parsed, false);
+    });
+    dcNumber.addEventListener('change', () => {
+      const parsed = Number(dcNumber.value);
+      applyDc(Number.isFinite(parsed) ? parsed : state.dc, true);
+    });
+    dcNumber.addEventListener('blur', () => {
+      const parsed = Number(dcNumber.value);
+      applyDc(Number.isFinite(parsed) ? parsed : state.dc, true);
+    });
+
+    // Interactive SVG Histogram: mouse, touch/click, focus, blur, and roving ArrowLeft/Right/Home/End
+    function inspectBucket(idx: number) {
+      const b = state.buckets[idx];
+      if (!b || !hoverReadout) return;
+      state.activeBucketIdx = idx;
+      hoverReadout.textContent = formatHoverBucket(b);
+    }
+
+    svgEl.addEventListener('mouseover', (e) => {
+      const bar = (e.target as Element).closest('[data-bucket-idx]');
+      if (!bar) return;
+      inspectBucket(Number(bar.getAttribute('data-bucket-idx')));
+    });
+    svgEl.addEventListener('click', (e) => {
+      const bar = (e.target as Element).closest('[data-bucket-idx]');
+      if (!bar) return;
+      inspectBucket(Number(bar.getAttribute('data-bucket-idx')));
+    });
+    svgEl.addEventListener('mouseleave', () => {
+      resetHoverReadout();
+    });
+    svgEl.addEventListener('focusin', (e) => {
+      const bar = (e.target as Element).closest('[data-bucket-idx]');
+      if (!bar) return;
+      inspectBucket(Number(bar.getAttribute('data-bucket-idx')));
+    });
+    svgEl.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (!next || !svgEl.contains(next)) resetHoverReadout();
+    });
+    svgEl.addEventListener('keydown', (e) => {
+      const bars = Array.from(svgEl.querySelectorAll<SVGElement>('[data-bucket-idx]'));
+      const idx = bars.indexOf(document.activeElement as SVGElement);
+      if (idx === -1) return;
+      let next = idx;
+      if (e.key === 'ArrowRight') next = Math.min(bars.length - 1, idx + 1);
+      else if (e.key === 'ArrowLeft') next = Math.max(0, idx - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = bars.length - 1;
+      else return;
+      e.preventDefault();
+      bars[idx]?.setAttribute('tabindex', '-1');
+      bars[next]?.setAttribute('tabindex', '0');
+      bars[next]?.focus();
+      inspectBucket(next);
+    });
+
+    // Copy CLI button with accessible announcement
+    if (cliCopyBtn && cliCmdEl) {
+      cliCopyBtn.addEventListener('click', () => {
+        const text = cliCmdEl.textContent || '';
+        if (!text) return;
+        const done = () => {
+          cliCopyBtn.textContent = 'Copied';
+          cliCopyBtn.setAttribute('data-copied', 'true');
+          cliCopyBtn.setAttribute('aria-label', 'Copied CLI command');
+          announce('Copied CLI command to clipboard.');
+          setTimeout(() => {
+            cliCopyBtn.textContent = 'Copy';
+            cliCopyBtn.removeAttribute('data-copied');
+            cliCopyBtn.setAttribute('aria-label', 'Copy CLI command');
+          }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, done);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+          } catch (_) {}
+          document.body.removeChild(ta);
+          done();
+        }
+      });
+    }
+
+    // Hydrate cleanly on initial load (Web Crypto roll for fresh interactive session)
+    updateAll(true);
+  })();
+</script>
+
+<style>
+  .dl-section {
+    margin: 1rem 0 4rem;
+  }
+
+  .dl-shell {
+    background: #1a1c1f;
+    border: 1px solid #32353a;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dl-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #32353a;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .dl-title-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .dl-eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #b8c1ff;
+    background: #2e324e;
+    border: 1px solid #51588f;
+    border-radius: 6px;
+    padding: 0.2rem 0.6rem;
+    margin-top: 0.15rem;
+    white-space: nowrap;
+  }
+
+  .dl-heading {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #eff1f4;
+    letter-spacing: -0.015em;
+  }
+
+  .dl-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    color: #a8abb0;
+  }
+
+  .dl-sub code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+    color: #eff1f4;
+    background: #222428;
+    border: 1px solid #32353a;
+    padding: 0.08rem 0.35rem;
+    border-radius: 4px;
+  }
+
+  .dl-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .dl-honesty-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 9999px;
+    background: #222428;
+    border: 1px solid #32353a;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #eff1f4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dl-honesty-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: #77cc90;
+    flex-shrink: 0;
+  }
+
+  .dl-honesty-badge[data-exact='false'] .dl-honesty-dot {
+    background: #f5bb5c;
+  }
+
+  .dl-mode-tabs {
+    display: inline-flex;
+    padding: 0.2rem;
+    gap: 0.2rem;
+    background: #222428;
+    border: 1px solid #32353a;
+    border-radius: 8px;
+  }
+
+  .dl-mode-tab {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #a8abb0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out;
+  }
+
+  .dl-mode-tab:hover {
+    color: #eff1f4;
+  }
+
+  .dl-mode-tab.is-active {
+    background: #2e324e;
+    border-color: #909cff;
+    color: #eff1f4;
+  }
+
+  .dl-mode-tab:focus-visible,
+  .dl-preset-chip:focus-visible,
+  .dl-roll-btn:focus-visible,
+  .dl-reroll-btn:focus-visible,
+  .dl-copy-btn:focus-visible,
+  .dl-swap-btn:focus-visible,
+  .dl-dc-slider:focus-visible,
+  .dl-dc-number:focus-visible {
+    outline: 2px solid #909cff;
+    outline-offset: 2px;
+  }
+
+  /* Controls & Expression Bar */
+  .dl-controls {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #32353a;
+    background: #131517;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .dl-input-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .dl-input-col {
+    flex: 1 1 220px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .dl-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #222428;
+    border: 1px solid #565b64;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    transition: border-color 120ms ease-out;
+  }
+
+  .dl-input-wrap:focus-within {
+    border-color: #909cff;
+  }
+
+  .dl-input-wrap-b:focus-within {
+    border-color: #e09964;
+  }
+
+  .dl-input-wrap.is-invalid,
+  .dl-seed-wrap.is-invalid {
+    border-color: #fc827a;
+  }
+
+  .dl-tag-a,
+  .dl-tag-b {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .dl-tag-a {
+    background: #2e324e;
+    color: #b8c1ff;
+  }
+
+  .dl-tag-b {
+    background: rgba(224, 153, 100, 0.2);
+    color: #e09964;
+  }
+
+  .dl-expr-input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: #eff1f4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    outline: none;
+  }
+
+  .dl-expr-input::placeholder,
+  .dl-seed-input::placeholder {
+    color: #7c818a;
+  }
+
+  .dl-swap-btn {
+    background: #222428;
+    border: 1px solid #565b64;
+    color: #dfe2e7;
+    border-radius: 8px;
+    padding: 0.55rem 0.7rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 120ms ease-out, color 120ms ease-out;
+  }
+
+  .dl-swap-btn:hover {
+    border-color: #909cff;
+    color: #eff1f4;
+  }
+
+  .dl-seed-col {
+    flex: 0 0 132px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .dl-seed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #222428;
+    border: 1px solid #565b64;
+    border-radius: 8px;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .dl-seed-wrap:focus-within {
+    border-color: #909cff;
+  }
+
+  .dl-seed-prefix {
+    font-size: 0.75rem;
+    color: #a8abb0;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .dl-seed-input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: #eff1f4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+
+  .dl-roll-btn {
+    background: #909cff;
+    color: #161932;
+    border: 1px solid #909cff;
+    border-radius: 8px;
+    padding: 0.55rem 1.35rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 120ms ease-out;
+  }
+
+  .dl-roll-btn:hover {
+    background: #a6b0ff;
+  }
+
+  .dl-error-msg {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #fc827a;
+    line-height: 1.4;
+  }
+
+  .dl-presets-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .dl-presets-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #a8abb0;
+    margin-right: 0.25rem;
+  }
+
+  .dl-preset-chip {
+    background: #222428;
+    border: 1px solid #454952;
+    color: #dfe2e7;
+    border-radius: 6px;
+    padding: 0.35rem 0.65rem;
+    min-height: 32px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: border-color 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+
+  .dl-preset-chip:hover {
+    border-color: #909cff;
+    color: #eff1f4;
+  }
+
+  .dl-preset-chip.is-active {
+    background: #2e324e;
+    border-color: #909cff;
+    color: #eff1f4;
+  }
+
+  /* Head-to-Head Contest Verdict Banner */
+  .dl-contest-banner {
+    padding: 1rem 1.5rem;
+    background: #17191d;
+    border-bottom: 1px solid #32353a;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .dl-contest-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .dl-contest-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #eff1f4;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .dl-contest-margin {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+    color: #dfe2e7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dl-contest-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 9999px;
+    overflow: hidden;
+    background: #222428;
+    border: 1px solid #32353a;
+  }
+
+  .dl-seg-a {
+    background: #909cff;
+    transition: width 160ms ease-out;
+  }
+
+  .dl-seg-tie {
+    background: #565b64;
+    transition: width 160ms ease-out;
+  }
+
+  .dl-seg-b {
+    background: #e09964;
+    transition: width 160ms ease-out;
+  }
+
+  .dl-contest-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+    color: #dfe2e7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dl-contest-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  /* 12-Column Split */
+  .dl-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .dl-body {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .dl-left,
+  .dl-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .dl-card {
+    background: #222428;
+    border: 1px solid #32353a;
+    border-radius: 10px;
+    padding: 1rem;
+  }
+
+  .dl-chart-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: opacity 150ms ease-out;
+  }
+
+  .dl-chart-card.is-stale {
+    opacity: 0.55;
+  }
+
+  .dl-chart-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .dl-chart-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .dl-chart-title-wrap h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #eff1f4;
+  }
+
+  .dl-chart-sub {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    color: #a8abb0;
+  }
+
+  .dl-hover-readout {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    color: #b8c1ff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dl-svg-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .dl-svg {
+    width: 100%;
+    min-width: 460px;
+    height: auto;
+    display: block;
+  }
+
+  .dl-shell :global(.dl-bar) {
+    cursor: pointer;
+    transition: opacity 120ms ease-out;
+  }
+
+  .dl-shell :global(.dl-bar:hover) {
+    opacity: 0.85;
+  }
+
+  .dl-shell :global(.dl-bar:focus-visible) {
+    outline: 2px solid #eff1f4;
+    outline-offset: 1px;
+  }
+
+  .dl-shell :global(.dl-bar-hit:hover),
+  .dl-shell :global(.dl-bar-hit:focus-visible) {
+    fill: rgba(144, 156, 255, 0.12);
+    outline: 1.5px solid #eff1f4;
+  }
+
+  .dl-legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-top: 0.65rem;
+    border-top: 1px solid #32353a;
+    font-size: 0.75rem;
+    color: #a8abb0;
+  }
+
+  .dl-legend-items {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .dl-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .dl-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .dl-swatch-pass {
+    background: #77cc90;
+  }
+
+  .dl-swatch-a {
+    background: #909cff;
+  }
+
+  .dl-swatch-tie {
+    background: #565b64;
+  }
+
+  .dl-swatch-b {
+    background: #e09964;
+  }
+
+  .dl-breakeven {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #dfe2e7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Target DC card */
+  .dl-dc-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .dl-dc-slider-col {
+    flex: 1 1 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .dl-dc-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .dl-dc-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #eff1f4;
+  }
+
+  .dl-dc-readout {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #77cc90;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dl-dc-slider {
+    width: 100%;
+    accent-color: #909cff;
+    cursor: pointer;
+  }
+
+  .dl-dc-num-col {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .dl-dc-num-label {
+    font-size: 0.78rem;
+    color: #a8abb0;
+    font-weight: 600;
+  }
+
+  .dl-dc-number {
+    width: 4.5rem;
+    background: #1a1c1f;
+    border: 1px solid #565b64;
+    border-radius: 6px;
+    color: #eff1f4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    padding: 0.35rem 0.45rem;
+  }
+
+  /* Right Column: Roll Tray, Stats, Percentiles, CLI */
+  .dl-tray-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .dl-tray-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .dl-card-kicker {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #a8abb0;
+  }
+
+  .dl-reroll-btn {
+    background: #1a1c1f;
+    border: 1px solid #565b64;
+    color: #eff1f4;
+    border-radius: 6px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 120ms ease-out, color 120ms ease-out;
+  }
+
+  .dl-reroll-btn:hover {
+    border-color: #909cff;
+    color: #b8c1ff;
+  }
+
+  .dl-tray-result-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .dl-tray-b-block {
+    padding-top: 0.75rem;
+    border-top: 1px solid #32353a;
+  }
+
+  .dl-total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .dl-total-left {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .dl-total-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.05;
+    color: #eff1f4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dl-roll-note {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    color: #a8abb0;
+  }
+
+  .dl-shell :global(.dl-roll-winner) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    border-radius: 5px;
+  }
+
+  .dl-shell :global(.dl-roll-winner.is-a) {
+    background: #2e324e;
+    color: #b8c1ff;
+  }
+
+  .dl-shell :global(.dl-roll-winner.is-b) {
+    background: rgba(224, 153, 100, 0.2);
+    color: #e09964;
+  }
+
+  .dl-shell :global(.dl-roll-winner.is-tie) {
+    background: #2c2f36;
+    color: #dfe2e7;
+  }
+
+  .dl-dice-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .dl-shell :global(.dl-die-chip) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.45rem;
+    border-radius: 6px;
+    background: #2e324e;
+    border: 1px solid #909cff;
+    color: #eff1f4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dl-shell :global(.dl-die-chip.is-dropped) {
+    background: #1a1c1f;
+    border-color: #32353a;
+    color: #7c818a;
+    text-decoration: line-through;
+    font-weight: 500;
+  }
+
+  .dl-shell :global(.dl-die-chip.is-exploded) {
+    background: rgba(245, 187, 92, 0.16);
+    border-color: #f5bb5c;
+    color: #f5bb5c;
+  }
+
+  .dl-shell :global(.dl-die-chip.is-crit) {
+    background: rgba(119, 204, 144, 0.16);
+    border-color: #77cc90;
+    color: #77cc90;
+  }
+
+  .dl-shell :global(.dl-die-chip.is-fumble) {
+    background: rgba(252, 130, 122, 0.16);
+    border-color: #fc827a;
+    color: #fc827a;
+  }
+
+  .dl-shell :global(.dl-die-chip.is-constant) {
+    background: #1a1c1f;
+    border-color: #454952;
+    color: #dfe2e7;
+    font-weight: 600;
+  }
+
+  .dl-shell :global(.dl-die-mark) {
+    font-size: 0.65rem;
+    margin-left: 1px;
+  }
+
+  .dl-shell :global(.dl-die-more) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    color: #a8abb0;
+    padding-left: 0.2rem;
+  }
+
+  /* 6-Metric Grid (2 cols narrow mobile, 3 cols sm+) */
+  .dl-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 480px) {
+    .dl-metrics-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .dl-metric-box {
+    background: #222428;
+    border: 1px solid #32353a;
+    border-radius: 8px;
+    padding: 0.65rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .dl-metric-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #a8abb0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .dl-metric-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #eff1f4;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Percentiles */
+  .dl-pct-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .dl-pct-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  @media (max-width: 520px) {
+    .dl-pct-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .dl-shell :global(.dl-pct-pill) {
+    background: #1a1c1f;
+    border: 1px solid #32353a;
+    border-radius: 6px;
+    padding: 0.35rem 0.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+  }
+
+  .dl-shell :global(.dl-pct-k) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.65rem;
+    color: #a8abb0;
+  }
+
+  .dl-shell :global(.dl-pct-v) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #eff1f4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* CLI Bar */
+  .dl-cli-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.65rem 0.85rem;
+  }
+
+  .dl-cli-cmd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    color: #dfe2e7;
+    overflow-x: auto;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dl-copy-btn {
+    background: #1a1c1f;
+    border: 1px solid #565b64;
+    color: #eff1f4;
+    border-radius: 6px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 120ms ease-out, color 120ms ease-out;
+  }
+
+  .dl-copy-btn:hover {
+    border-color: #909cff;
+  }
+
+  .dl-copy-btn[data-copied='true'] {
+    border-color: #77cc90;
+    color: #77cc90;
+  }
+</style>
