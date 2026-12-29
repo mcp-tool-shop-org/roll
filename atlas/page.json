@@ -18,14 +18,26 @@
       "partLabel": "roll-core"
     },
     {
-      "doors": 6,
-      "importedBy": [],
+      "doors": 7,
+      "importedBy": [
+        "site"
+      ],
       "importedByTests": [
         "tests"
       ],
       "kind": "part",
       "name": "src",
       "partLabel": "src"
+    },
+    {
+      "doors": 3,
+      "importedBy": [],
+      "importedByTests": [
+        "tests"
+      ],
+      "kind": "part",
+      "name": "site",
+      "partLabel": "the site"
     },
     {
       "doors": 2,
@@ -54,91 +66,40 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 8,
+      "added": 5,
       "assigned": 0,
-      "changed": 17,
+      "changed": 21,
       "moved": 0,
-      "parts": 6,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "import-added",
-        "sentence": "fuzz now imports roll-core.",
+        "sentence": "the site now imports src.",
         "subjects": [
-          "fuzz",
-          "roll-core"
+          "site",
+          "src"
         ]
       },
       {
-        "kind": "door",
-        "sentence": "OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`53 13 * * 3`), Wednesday at 13:53 UTC; or by hand. It runs no file this map can see.",
+        "kind": "import-added",
+        "sentence": "tests now imports the site.",
         "subjects": [
-          ".github/workflows/scorecard.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "fuzz_parse_eval (fuzz/Cargo.toml) is a new command. It runs fuzz/fuzz_targets/fuzz_parse_eval.rs.",
-        "subjects": [
-          "fuzz/Cargo.toml",
-          "fuzz/fuzz_targets/fuzz_parse_eval.rs"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "fuzz_receipt_verify (fuzz/Cargo.toml) is a new command. It runs fuzz/fuzz_targets/fuzz_receipt_verify.rs.",
-        "subjects": [
-          "fuzz/Cargo.toml",
-          "fuzz/fuzz_targets/fuzz_receipt_verify.rs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "crates/roll-core/ is now also read by fuzz/Cargo.toml.",
-        "subjects": [
-          "crates/roll-core/",
-          "fuzz/Cargo.toml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "fixtures/ is now also read by CONTRIBUTING.md.",
-        "subjects": [
-          "fixtures/",
-          "CONTRIBUTING.md"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "fixtures/conformance/v3/ is now also read by CONTRIBUTING.md.",
-        "subjects": [
-          "fixtures/conformance/v3/",
-          "CONTRIBUTING.md"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "And 3 more new writers and readers of places.",
-        "subjects": []
-      },
-      {
-        "kind": "part",
-        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
-        "subjects": [
-          "fuzz"
+          "tests",
+          "site"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "8 files added and 17 changed content, across 6 parts.",
+        "sentence": "5 files added and 21 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "a3af38065eadfcd2cea6765d5a726c33f84263c7",
-      "generatedAt": "2026-12-06T12:13:32.614Z"
+      "commit": "fd397854dd4defffaaf7e6b4ff9d693f8598bb8d",
+      "generatedAt": "2026-12-08T18:29:28.980Z"
     },
     "unchanged": false
   },
@@ -224,9 +185,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "fd397854dd4defffaaf7e6b4ff9d693f8598bb8d",
+  "commit": "f6fdd13d362842b75d800025dfc5944aea8a5a77",
   "defaultBranch": "main",
-  "derived": "9 parts, mostly TypeScript (59 files), Rust (27), CSS (2), Astro (1) and JavaScript (1). Work enters through 11 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run roll, roll-bridge and roll-mcp. People import @mcptoolshop/roll. fuzz_parse_eval, fuzz_receipt_verify and roll are commands built from crates/roll-cli and fuzz (nothing ships them).",
+  "derived": "9 parts, mostly TypeScript (62 files), Rust (27), Astro (2), CSS (2) and JavaScript (1). Work enters through 11 doors; the busiest is CI, which reaches 5 parts. It publishes to npm. It deploys a site to GitHub Pages. People run roll, roll-bridge and roll-mcp. People import @mcptoolshop/roll. fuzz_parse_eval, fuzz_receipt_verify and roll are commands built from crates/roll-cli and fuzz (nothing ships them).",
   "doors": [
     {
       "builds": [
@@ -262,7 +223,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 28
+          "files": 30
+        },
+        {
+          "boundary": "site",
+          "depth": 1,
+          "files": 1
         }
       ],
       "runs": [
@@ -275,7 +241,7 @@
         "tests/"
       ],
       "runsCount": 7,
-      "runsMore": 39,
+      "runsMore": 41,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -307,7 +273,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 28
+          "files": 30
+        },
+        {
+          "boundary": "site",
+          "depth": 1,
+          "files": 1
         }
       ],
       "runs": [
@@ -338,7 +309,12 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 7
+        },
+        {
+          "boundary": "src",
+          "depth": 1,
+          "files": 19
         }
       ],
       "runs": [
@@ -600,6 +576,16 @@
       "to": "roll-core"
     },
     {
+      "from": "site",
+      "fromTests": false,
+      "to": "src"
+    },
+    {
+      "from": "tests",
+      "fromTests": true,
+      "to": "site"
+    },
+    {
       "from": "tests",
       "fromTests": true,
       "to": "src"
@@ -607,9 +593,9 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-08T18:29:28.980Z",
+  "generatedAt": "2026-12-29T12:30:46.332Z",
   "limits": [
-    "3 writes and 2 reads go to a path their caller passes, not to this repository.",
+    "3 writes and 4 reads go to a path their caller passes, not to this repository.",
     "1 file belongs to no part: docs/spec/roll-3.0.md.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
@@ -646,12 +632,12 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 42,
+  "testFiles": 44,
   "testedBy": {
     "fuzz": 0,
     "roll-cli": 1,
     "roll-core": 12,
-    "src": 28
+    "src": 30
   },
   "testedCodeParts": 4,
   "unnamedWrites": 0,

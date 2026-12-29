@@ -1,27 +1,20 @@
 # roll: how it works
 
-Mapped at 2026-12-08 from commit fd39785 by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit f6fdd13 by Atlas 1.28.0.
 
 ## What this is
 
-9 parts, mostly TypeScript (59 files), Rust (27), CSS (2), Astro (1) and JavaScript (1). Work enters through 11 doors; the busiest is CI, which reaches 4 parts. It publishes to npm. It deploys a site to GitHub Pages. People run roll, roll-bridge and roll-mcp. People import @mcptoolshop/roll. fuzz_parse_eval, fuzz_receipt_verify and roll are commands built from crates/roll-cli and fuzz (nothing ships them).
+9 parts, mostly TypeScript (62 files), Rust (27), Astro (2), CSS (2) and JavaScript (1). Work enters through 11 doors; the busiest is CI, which reaches 5 parts. It publishes to npm. It deploys a site to GitHub Pages. People run roll, roll-bridge and roll-mcp. People import @mcptoolshop/roll. fuzz_parse_eval, fuzz_receipt_verify and roll are commands built from crates/roll-cli and fuzz (nothing ships them).
 
-## What changed since 2026-12-06 (a3af380)
+## What changed since 2026-12-08 (fd39785)
 
-- fuzz now imports roll-core.
-- OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`53 13 * * 3`), Wednesday at 13:53 UTC; or by hand. It runs no file this map can see.
-- fuzz_parse_eval (fuzz/Cargo.toml) is a new command. It runs fuzz/fuzz_targets/fuzz_parse_eval.rs.
-- fuzz_receipt_verify (fuzz/Cargo.toml) is a new command. It runs fuzz/fuzz_targets/fuzz_receipt_verify.rs.
-- crates/roll-core/ is now also read by fuzz/Cargo.toml.
-- fixtures/ is now also read by CONTRIBUTING.md.
-- fixtures/conformance/v3/ is now also read by CONTRIBUTING.md.
-- And 3 more new writers and readers of places.
-- fuzz is a new part, drawn from `fuzz/**`.
-- 8 files added and 17 changed content, across 6 parts.
+- the site now imports src.
+- tests now imports the site.
+- 5 files added and 21 changed content, across 5 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request; on a push touching 15 paths; or by hand. Runs crates/roll-cli/src/main.rs, src/bin.ts, crates/roll-cli/tests/ and 39 more; builds src/; checks crates/roll-cli/src/lib.rs and crates/roll-core/src/lib.rs.
+1. **CI.** On a pull request; on a push touching 15 paths; or by hand. Runs crates/roll-cli/src/main.rs, src/bin.ts, crates/roll-cli/tests/ and 41 more; builds src/; checks crates/roll-cli/src/lib.rs and crates/roll-core/src/lib.rs.
 2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs tests/; builds src/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`53 13 * * 3`), Wednesday at 13:53 UTC; or by hand. Runs no file this map can see.
@@ -36,7 +29,8 @@ Mapped at 2026-12-08 from commit fd39785 by Atlas 1.28.0.
 ## What happens through CI
 
 1. The workflow runs crates/roll-cli/src/main.rs and crates/roll-cli/tests/ in roll-cli, crates/roll-core/src/analyze.rs, crates/roll-core/src/support.rs and crates/roll-core/tests/ in roll-core, src/bin.ts in src, and tests/ in tests; it builds src/ in src; it checks crates/roll-cli/src/lib.rs in roll-cli and crates/roll-core/src/lib.rs in roll-core.
-2. It uploads coverage to Codecov.
+2. That reaches the site (1 file).
+3. It uploads coverage to Codecov.
 
 ## Who reads the results
 
@@ -44,9 +38,9 @@ CI writes nothing this map can see.
 
 ## The other doors
 
-**Release** runs tests/, builds src/, uploads dist-tarballs/* and files named at run time to the release, and publishes to npm and creates a GitHub release (on a run by hand, only with dry_run false).
+**Release** runs tests/, builds src/, reaches the site, uploads dist-tarballs/* and files named at run time to the release, and publishes to npm and creates a GitHub release (on a run by hand, only with dry_run false).
 
-**Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
+**Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, reaches src, and deploys the site.
 
 **OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
 
@@ -67,7 +61,8 @@ CI writes nothing this map can see.
 ## What breaks what
 
 - **roll-core** is imported by 2 parts (fuzz, roll-cli) and sits on the path of 4 doors.
-- **src** is imported only from tests, by 1 part (tests), and sits on the path of 6 doors.
+- **src** is imported by 1 part (the site), and by 1 more only from tests; it sits on the path of 7 doors.
+- **the site** is imported only from tests, by 1 part (tests), and sits on the path of 3 doors.
 - **fuzz** is imported by no other part and sits on the path of 2 doors.
 - **roll-cli** is imported by no other part and sits on the path of 2 doors.
 - **tests** is imported by no other part and sits on the path of 2 doors.
@@ -114,7 +109,7 @@ Beside the path, src/bin.ts also calls src/loot/table.ts.
 
 ## What this map cannot see
 
-- 3 writes and 2 reads go to a path their caller passes, not to this repository.
+- 3 writes and 4 reads go to a path their caller passes, not to this repository.
 - 1 file belongs to no part: docs/spec/roll-3.0.md.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 

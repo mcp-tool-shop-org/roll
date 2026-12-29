@@ -1,5 +1,66 @@
-:root {
-  --sl-color-accent-low: #2e1065;
-  --sl-color-accent: #8b5cf6;
-  --sl-color-accent-high: #a78bfa;
+/* Roll — Slate Dark & Light Design System tokens for Starlight Handbook */
+:root,
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #2e324e;
+  --sl-color-accent: #909cff;
+  --sl-color-accent-high: #b8c1ff;
+  --sl-color-text-invert: #161932;
+
+  --sl-color-bg: #131517;
+  --sl-color-bg-nav: #131517;
+  --sl-color-bg-sidebar: #1a1c1f;
+  --sl-color-bg-inline-code: #222428;
+  --sl-color-hairline-light: #32353a;
+  --sl-color-hairline: #32353a;
+  --sl-color-hairline-shade: #25282d;
+
+  --sl-color-white: #eff1f4;
+  --sl-color-gray-1: #dfe2e7;
+  --sl-color-gray-2: #a8abb0;
+  --sl-color-gray-3: #92969e;
+  --sl-color-gray-4: #565b64;
+  --sl-color-gray-5: #32353a;
+  --sl-color-gray-6: #1a1c1f;
+
+  --sl-badge-default-bg: #2e324e;
+  --sl-badge-default-border: #909cff;
+  --sl-badge-default-text: #eff1f4;
+
+  --ec-codeBg: #222428;
+  --ec-brdCol: #32353a;
+  --ec-brdRad: 8px;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e6e9ff;
+  --sl-color-accent: #4350c9;
+  --sl-color-accent-high: #262f80;
+  --sl-color-text-invert: #ffffff;
+}
+
+/* Instrument-grade tables across API Reference, Probability Engine & Loot Tables */
+.sl-markdown-content table {
+  border-collapse: collapse;
+  background: var(--sl-color-bg-sidebar);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-markdown-content thead th {
+  background: var(--sl-color-bg-inline-code);
+  border-bottom: 1px solid var(--sl-color-hairline);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+.sl-markdown-content td,
+.sl-markdown-content th {
+  border-color: var(--sl-color-hairline-shade);
+  padding: 0.55rem 0.75rem;
+}
+
+.sl-markdown-content :not(pre) > code {
+  border: 1px solid var(--sl-color-hairline-shade);
+  border-radius: 4px;
 }

@@ -39,11 +39,11 @@ There are plenty of dice-rolling packages on npm, but most only handle the basic
 
 | Page | What you'll learn |
 |------|-------------------|
-| [Getting Started](/handbook/getting-started/) | Install, run your first roll, read the output |
-| [Dice Notation](/handbook/dice-notation/) | Every supported expression with examples |
-| [Probability Engine](/handbook/probability-engine/) | How distributions are computed, CLI analysis modes |
-| [Loot Tables](/handbook/loot-tables/) | JSON schema, weighted selection, nested tables |
-| [API Reference](/handbook/api-reference/) | Every exported function with TypeScript signatures |
+| [Getting Started](/roll/handbook/getting-started/) | Install, run your first roll, read the output |
+| [Dice Notation](/roll/handbook/dice-notation/) | Every supported expression with examples |
+| [Probability Engine](/roll/handbook/probability-engine/) | How distributions are computed, CLI analysis modes |
+| [Loot Tables](/roll/handbook/loot-tables/) | JSON schema, weighted selection, nested tables |
+| [API Reference](/roll/handbook/api-reference/) | Every exported function with TypeScript signatures |
 
 ## Quick taste
 

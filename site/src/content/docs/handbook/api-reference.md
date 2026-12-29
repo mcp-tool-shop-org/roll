@@ -680,7 +680,7 @@ console.log(errors);
 
 ## Table analysis
 
-Compute the *exact* outcome distribution of a game table without rolling it: each entry's real selection probability, the value distribution of its dice, and the entries excluded by level or condition gates. See the [Loot Tables](/handbook/loot-tables/#table-analysis) guide for the full walkthrough.
+Compute the *exact* outcome distribution of a game table without rolling it: each entry's real selection probability, the value distribution of its dice, and the entries excluded by level or condition gates. See the [Loot Tables](/roll/handbook/loot-tables/#table-analysis) guide for the full walkthrough.
 
 ### analyzeTable(table, context?, collection?)
 
