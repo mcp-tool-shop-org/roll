@@ -18,8 +18,8 @@ export default defineConfig({
       expressiveCode: {
         styleOverrides: {
           borderRadius: '8px',
-          borderColor: '#32353a',
-          codeBackground: '#222428',
+          borderColor: 'var(--ec-brdCol)',
+          codeBackground: 'var(--ec-codeBg)',
         },
       },
       sidebar: [
