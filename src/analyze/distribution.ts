@@ -372,26 +372,166 @@ function singleDiePreExplode(node: DiceNode, caps: ModelledCaps): Distribution |
 
 // ─── Convolution ─────────────────────────────────────────────────────────────
 
-/** Convolve two distributions (sum of independent random variables).
- *  Throws ExactTooLargeError BEFORE the O(|a|·|b|) inner loop if EITHER:
- *    - the result support (≤ |a| + |b| - 1 distinct integer sums) would exceed
- *      MAX_EXACT_STATES — bounds allocation / Map size; OR
- *    - the inner-loop iteration count |a|·|b| would exceed MAX_EXACT_STATES —
- *      bounds COMPUTE TIME. The support bound alone is insufficient: a tall-but-
- *      narrow case like 500d1000 keeps support ~5e5 (under the state cap) yet
- *      each late step iterates 5e5 × 1000 = 5e8 times, so without this check the
- *      exact path is slow-but-finite (a multi-second-to-minute stall). With it,
- *      such cases throw early and fall back to bounded Monte Carlo, while real
- *      analysis (100d100 peaks at 1e4 × 100 = 1e6 iterations) stays exact. */
-function convolve(a: Distribution, b: Distribution): Distribution {
-  // Distinct integer sums of two supports number at most |a| + |b| - 1.
-  if (a.size + b.size - 1 > MAX_EXACT_STATES) {
-    throw new ExactTooLargeError();
+interface DenseDistribution {
+  offset: number;
+  probs: Float64Array;
+}
+
+/** Convert a Distribution Map to a compact dense Float64Array representation
+ *  when all positive-mass keys are safe integers and the span is compact enough
+ *  to avoid wasting memory on sparse distributions. Returns null otherwise. */
+function toDense(dist: Distribution): DenseDistribution | null {
+  if (dist.size === 0) return null;
+  let min = Infinity;
+  let max = -Infinity;
+  let count = 0;
+  for (const [v, p] of dist) {
+    if (p <= 0) continue;
+    if (!Number.isInteger(v) || !Number.isSafeInteger(v)) return null;
+    if (v < min) min = v;
+    if (v > max) max = v;
+    count++;
   }
-  // Bound per-step compute: the inner loop runs |a|·|b| times.
-  if (a.size * b.size > MAX_EXACT_STATES) {
-    throw new ExactTooLargeError();
+  if (count === 0) return null;
+  const span = max - min + 1;
+  if (span > MAX_EXACT_STATES || span > Math.max(256, count * 4)) {
+    return null;
   }
+  const probs = new Float64Array(span);
+  for (const [v, p] of dist) {
+    if (p > 0) {
+      probs[v - min] = (probs[v - min] ?? 0) + p;
+    }
+  }
+  return { offset: min, probs };
+}
+
+function fromDense(dense: DenseDistribution): Distribution {
+  const result: Distribution = new Map();
+  const { offset, probs } = dense;
+  for (let i = 0; i < probs.length; i++) {
+    const p = probs[i]!;
+    if (p > 0) {
+      const key = offset + i;
+      result.set(key === 0 ? 0 : key, p);
+    }
+  }
+  return result;
+}
+
+/** Check whether a dense distribution is strictly uniform over all entries
+ *  (e.g. 1d100, 1d6, 1dF). Uniform contiguous dice can be convolved in
+ *  O(count * finalSpan) via a monotonically non-decreasing half-window sum
+ *  with exact mirroring, avoiding both O(L^2) work and subtractive cancellation. */
+function isUniformContiguous(dense: DenseDistribution): boolean {
+  const { probs } = dense;
+  const s = probs.length;
+  if (s <= 1) return false;
+  const expected = 1 / s;
+  const tol = expected * 1e-12;
+  for (let i = 0; i < s; i++) {
+    if (Math.abs(probs[i]! - expected) > tol) return false;
+  }
+  return true;
+}
+
+/** Convolve two dense Float64Array distributions. Preserves positive support
+ *  underflow via Number.MIN_VALUE so extreme tails keep exact min/max bounds. */
+function convolveDense(
+  a: DenseDistribution,
+  b: DenseDistribution,
+): DenseDistribution {
+  const aProbs = a.probs;
+  const bProbs = b.probs;
+  const aLen = aProbs.length;
+  const bLen = bProbs.length;
+  const outLen = aLen + bLen - 1;
+  const outOffset = checkedFinite(a.offset + b.offset);
+  if (!Number.isSafeInteger(outOffset + outLen - 1)) {
+    throw new ParseError("Arithmetic overflow", 0);
+  }
+  const out = new Float64Array(outLen);
+  for (let i = 0; i < aLen; i++) {
+    const pa = aProbs[i]!;
+    if (pa <= 0) continue;
+    for (let j = 0; j < bLen; j++) {
+      const pb = bProbs[j]!;
+      if (pb <= 0) continue;
+      const prod = pa * pb || Number.MIN_VALUE;
+      out[i + j] = out[i + j]! + prod;
+    }
+  }
+  return { offset: outOffset, probs: out };
+}
+
+/** Square a dense distribution (convolve with itself), exploiting symmetry
+ *  (i < j doubled) to halve multiply-add work. */
+function squareDense(a: DenseDistribution): DenseDistribution {
+  const aProbs = a.probs;
+  const aLen = aProbs.length;
+  const outLen = 2 * aLen - 1;
+  const outOffset = checkedFinite(a.offset * 2);
+  if (!Number.isSafeInteger(outOffset + outLen - 1)) {
+    throw new ParseError("Arithmetic overflow", 0);
+  }
+  const out = new Float64Array(outLen);
+  for (let i = 0; i < aLen; i++) {
+    const pa = aProbs[i]!;
+    if (pa <= 0) continue;
+    const diag = pa * pa || Number.MIN_VALUE;
+    out[2 * i] = out[2 * i]! + diag;
+    const twoPa = 2 * pa;
+    for (let j = i + 1; j < aLen; j++) {
+      const pb = aProbs[j]!;
+      if (pb <= 0) continue;
+      const prod = twoPa * pb || Number.MIN_VALUE;
+      out[i + j] = out[i + j]! + prod;
+    }
+  }
+  return { offset: outOffset, probs: out };
+}
+
+/** Exact N-fold convolution of a uniform contiguous die (length s >= 2) using
+ *  a symmetric left-half sliding window. Because the n-fold convolution of a
+ *  uniform distribution is symmetric and unimodal, `prev[i] >= prev[i - s]`
+ *  holds for every index `i` in the left half `[0 .. floor((nextLen-1)/2)]`,
+ *  guaranteeing monotonically non-decreasing window sums with zero subtractive
+ *  cancellation and O(count^2 * s) total work. */
+function convolveUniformDense(
+  single: DenseDistribution,
+  count: number,
+): DenseDistribution {
+  const s = single.probs.length;
+  const invS = 1 / s;
+  let prev = single.probs;
+  for (let step = 2; step <= count; step++) {
+    const prevLen = prev.length;
+    const nextLen = prevLen + s - 1;
+    const next = new Float64Array(nextLen);
+    const mid = (nextLen - 1) >> 1;
+    let windowSum = 0;
+    for (let i = 0; i <= mid; i++) {
+      if (i < prevLen) {
+        windowSum += prev[i]!;
+      }
+      if (i >= s) {
+        windowSum -= prev[i - s]!;
+      }
+      const val = windowSum * invS;
+      const p = val > 0 ? val : Number.MIN_VALUE;
+      next[i] = p;
+      next[nextLen - 1 - i] = p;
+    }
+    prev = next;
+  }
+  return {
+    offset: checkedFinite(single.offset * count),
+    probs: prev,
+  };
+}
+
+/** Fallback Map-based convolution for sparse or non-integer distributions. */
+function convolveMap(a: Distribution, b: Distribution): Distribution {
   const result: Distribution = new Map();
   for (const [va, pa] of a) {
     if (pa <= 0) continue;
@@ -405,14 +545,109 @@ function convolve(a: Distribution, b: Distribution): Distribution {
   return result;
 }
 
-/** Convolve a single-die distribution N times. Throws ExactTooLargeError (via
- *  convolve) when the accumulated support would exceed MAX_EXACT_STATES. */
-function convolveN(single: Distribution, count: number): Distribution {
-  let dist: Distribution = new Map([[0, 1]]);
-  for (let i = 0; i < count; i++) {
-    dist = convolve(dist, single);
+/** Convolve two distributions (sum of independent random variables).
+ *  Throws ExactTooLargeError BEFORE the O(|a|·|b|) inner loop if EITHER:
+ *    - the result support (≤ |a| + |b| - 1 distinct integer sums) would exceed
+ *      MAX_EXACT_STATES — bounds allocation / Map size; OR
+ *    - the inner-loop iteration count |a|·|b| would exceed MAX_EXACT_STATES —
+ *      bounds COMPUTE TIME. The support bound alone is insufficient: a tall-but-
+ *      narrow case like 500d1000 keeps support ~5e5 (under the state cap) yet
+ *      each late step iterates 5e5 × 1000 = 5e8 times, so without this check the
+ *      exact path is slow-but-finite (a multi-second-to-minute stall). With it,
+ *      such cases throw early and fall back to bounded Monte Carlo, while real
+ *      analysis (100d100 peaks at 1e4 × 100 = 1e6 iterations) stays exact. */
+export function convolve(a: Distribution, b: Distribution): Distribution {
+  if (a.size === 0 || b.size === 0) {
+    return new Map();
   }
-  return dist;
+  // Distinct integer sums of two supports number at most |a| + |b| - 1.
+  if (a.size + b.size - 1 > MAX_EXACT_STATES) {
+    throw new ExactTooLargeError();
+  }
+  // Bound per-step compute: the inner loop runs |a|·|b| times.
+  if (a.size * b.size > MAX_EXACT_STATES) {
+    throw new ExactTooLargeError();
+  }
+  const denseA = toDense(a);
+  const denseB = toDense(b);
+  if (denseA && denseB && denseA.probs.length * denseB.probs.length <= MAX_EXACT_STATES) {
+    return fromDense(convolveDense(denseA, denseB));
+  }
+  return convolveMap(a, b);
+}
+
+/** Convolve a single-die distribution N times using dense Float64Array
+ *  convolution (symmetric sliding window for uniform contiguous dice, and
+ *  exponentiation-by-squaring for general dice). Throws ExactTooLargeError
+ *  when the accumulated support or work would exceed MAX_EXACT_STATES. */
+export function convolveN(single: Distribution, count: number): Distribution {
+  if (count <= 0) {
+    return new Map([[0, 1]]);
+  }
+  if (count === 1) {
+    const copy: Distribution = new Map();
+    for (const [v, p] of single) {
+      if (p > 0) copy.set(v === 0 ? 0 : v, p);
+    }
+    return copy;
+  }
+  if (single.size === 0) {
+    return new Map();
+  }
+  if (single.size === 1) {
+    const [[v, p]] = [...single.entries()] as [[number, number]];
+    if (p <= 0) return new Map();
+    return new Map([[checkedFinite(v * count), Math.pow(p, count) || Number.MIN_VALUE]]);
+  }
+
+  const dense = toDense(single);
+  if (dense) {
+    const s = dense.probs.length;
+    const finalSpan = (s - 1) * count + 1;
+    // Preserve the exact-vs-Monte-Carlo boundary: reject if final support or
+    // equivalent single-die convolution step `finalSpan * s` exceeds MAX_EXACT_STATES
+    // (e.g. 500d1000 has finalSpan * s ≈ 5e8 > 1e7 -> Monte Carlo; 200d100 has
+    // 1.98e6 <= 1e7 -> exact).
+    if (finalSpan > MAX_EXACT_STATES || finalSpan * s > MAX_EXACT_STATES) {
+      throw new ExactTooLargeError();
+    }
+    const minOut = dense.offset * count;
+    const maxOut = (dense.offset + s - 1) * count;
+    if (Number.isSafeInteger(minOut) && Number.isSafeInteger(maxOut)) {
+      if (isUniformContiguous(dense)) {
+        return fromDense(convolveUniformDense(dense, count));
+      }
+      // General dense distribution: exponentiation by squaring (binary exponentiation).
+      let acc: DenseDistribution | null = null;
+      let base: DenseDistribution = dense;
+      let n = count;
+      while (n > 0) {
+        if ((n & 1) === 1) {
+          acc = acc ? convolveDense(acc, base) : base;
+        }
+        n >>>= 1;
+        if (n > 0) {
+          base = squareDense(base);
+        }
+      }
+      return fromDense(acc!);
+    }
+  }
+
+  // Sparse / non-integer fallback: binary exponentiation via Map convolution.
+  let acc: Distribution | null = null;
+  let base: Distribution = single;
+  let n = count;
+  while (n > 0) {
+    if ((n & 1) === 1) {
+      acc = acc ? convolve(acc, base) : new Map(base);
+    }
+    n >>>= 1;
+    if (n > 0) {
+      base = convolve(base, base);
+    }
+  }
+  return acc!;
 }
 
 // ─── Exact strategies ────────────────────────────────────────────────────────
