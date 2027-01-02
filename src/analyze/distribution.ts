@@ -1379,6 +1379,84 @@ export interface DistributionComparison {
   margin: Distribution;
 }
 
+/** Summary result of comparing two distributions without materializing the full
+ *  O(|A| * |B|) margin map. Suitable for CLI, Bridge, and MCP head-to-head
+ *  comparisons on large valid supports where convolving A - B is unnecessary. */
+export interface DistributionComparisonSummary {
+  /** P(A > B). */
+  pAGreater: number;
+  /** P(A === B) — the tie mass. */
+  pEqual: number;
+  /** P(B > A). */
+  pBGreater: number;
+  /** E[A - B] (scaled by total mass product when inputs are unnormalized). */
+  marginMean: number;
+}
+
+/**
+ * Compare two independent distributions in O((|A| + |B|) log (|A| + |B|)) time
+ * and O(|A| + |B|) memory via a sorted two-pointer sweep, without building the
+ * O(|A| * |B|) margin convolution (e52a07cf).
+ *
+ * Produces the exact same `pAGreater`, `pEqual`, `pBGreater`, and `marginMean`
+ * as `compareDistributions(a, b)` + `distributionMean(margin)` while scaling to
+ * arbitrarily large supports without hitting convolution caps.
+ */
+export function compareDistributionsSummary(
+  a: Distribution,
+  b: Distribution,
+): DistributionComparisonSummary {
+  const entriesA = [...a.entries()].sort((x, y) => x[0] - y[0]);
+  const entriesB = [...b.entries()].sort((x, y) => x[0] - y[0]);
+
+  const lenB = entriesB.length;
+  // Suffix sums of B probabilities for exact positive-sum accumulation of pBGreater
+  // (avoids catastrophic cancellation from subtracting probabilities).
+  const suffixB = new Float64Array(lenB + 1);
+  let meanB = 0;
+  for (let i = lenB - 1; i >= 0; i--) {
+    const [vb, pb] = entriesB[i]!;
+    suffixB[i] = suffixB[i + 1]! + pb;
+    meanB += vb * pb;
+  }
+  const totalB = suffixB[0]!;
+
+  let pAGreater = 0;
+  let pEqual = 0;
+  let pBGreater = 0;
+  let totalA = 0;
+  let meanA = 0;
+
+  let j = 0;
+  let cumLessB = 0;
+  for (let i = 0; i < entriesA.length; i++) {
+    const [va, pa] = entriesA[i]!;
+    totalA += pa;
+    meanA += va * pa;
+
+    while (j < lenB && entriesB[j]![0] < va) {
+      cumLessB += entriesB[j]![1];
+      j++;
+    }
+
+    pAGreater += pa * cumLessB;
+    if (j < lenB && entriesB[j]![0] === va) {
+      pEqual += pa * entriesB[j]![1];
+      pBGreater += pa * suffixB[j + 1]!;
+    } else {
+      pBGreater += pa * suffixB[j]!;
+    }
+  }
+
+  const marginMean = meanA * totalB - meanB * totalA;
+  return {
+    pAGreater,
+    pEqual,
+    pBGreater,
+    marginMean: marginMean === 0 ? 0 : marginMean,
+  };
+}
+
 /**
  * Compare two independent distributions as a probability contest. Builds the
  * margin distribution of (A − B) by convolving A with the negation of B, then

@@ -1,12 +1,18 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "../src/parser/parser.js";
 import {
+  compareDistributions,
+  compareDistributionsSummary,
   computeDistributionWithMethod,
   convolve,
   convolveN,
   type Distribution,
 } from "../src/analyze/distribution.js";
 import { computeStats } from "../src/analyze/stats.js";
+import { monteCarloDistribution } from "../src/analyze/montecarlo.js";
+import { evaluate } from "../src/engine/roller.js";
+import { seededRng } from "../src/engine/random.js";
+import { makeVersus } from "../src/bridge/handler.js";
 
 /** Naive reference Map convolution for exact parity checks on small/medium pools. */
 function referenceConvolve(a: Distribution, b: Distribution): Distribution {
@@ -170,5 +176,81 @@ describe("dense convolution & binary exponentiation (430a6dc6)", () => {
     expect(stats.mean).toBeCloseTo(550, 4);
     expect(stats.min).toBe(50);
     expect(stats.max).toBe(1000);
+  });
+});
+
+describe("sorted-sweep comparison summary (e52a07cf) & compiled numeric Monte Carlo (e56eeeb4)", () => {
+  it("compareDistributionsSummary matches compareDistributions across diverse distributions and handles >10M support pairs (e52a07cf)", () => {
+    const pairs: Array<[Distribution, Distribution]> = [
+      [
+        new Map([[1, 0.25], [2, 0.5], [3, 0.25]]),
+        new Map([[1, 0.5], [2, 0.25], [4, 0.25]]),
+      ],
+      [
+        new Map([[-5, 0.3], [0, 0.4], [10, 0.3]]),
+        new Map([[-5, 0.2], [0, 0.2], [5, 0.6]]),
+      ],
+      [
+        computeDistributionWithMethod(parse("3d6+2")).distribution,
+        computeDistributionWithMethod(parse("2d10")).distribution,
+      ],
+    ];
+
+    for (const [a, b] of pairs) {
+      const ref = compareDistributions(a, b);
+      const fast = compareDistributionsSummary(a, b);
+      expect(fast.pAGreater).toBeCloseTo(ref.pAGreater, 12);
+      expect(fast.pEqual).toBeCloseTo(ref.pEqual, 12);
+      expect(fast.pBGreater).toBeCloseTo(ref.pBGreater, 12);
+      expect(fast.marginMean).toBeCloseTo(computeStats(ref.margin).mean, 12);
+    }
+
+    // 50d100 has support size 4,951 -> support product 24.5M > 10M convolution limit.
+    // makeVersus must succeed cleanly without hitting convolution caps.
+    const dist50 = computeDistributionWithMethod(parse("50d100")).distribution;
+    expect(dist50.size).toBe(50 * 99 + 1);
+    const versus = makeVersus(dist50, dist50);
+    expect(versus.pAGreater).toBeCloseTo(versus.pBGreater, 12);
+    expect(versus.pAGreater + versus.pEqual + versus.pBGreater).toBeCloseTo(1, 12);
+    expect(versus.pEqual).toBeGreaterThan(0);
+    expect(versus.marginMean).toBeCloseTo(0, 10);
+  });
+
+  it("compiled numeric Monte Carlo matches evaluate(ast, rng).total bit-for-bit across all modifier families (e56eeeb4)", () => {
+    const expressions = [
+      "4d6",
+      "20d100sa",
+      "10d20sd",
+      "4d6r=1",
+      "4d6ro<=2",
+      "4d6min2max5",
+      "4d6!",
+      "4d6!!",
+      "4d6!p",
+      "4d6kh3",
+      "4d6kl2",
+      "5d6dh1dl1",
+      "6d10cs>=8cf=1",
+      "4dF+2",
+      "(3d6+2)*2-1d4",
+    ];
+
+    const samples = 250;
+    for (const expr of expressions) {
+      const ast = parse(expr);
+      const fast = monteCarloDistribution(ast, samples);
+
+      const rng = seededRng(0x9e3779b9);
+      const refCounts = new Map<number, number>();
+      for (let i = 0; i < samples; i++) {
+        const total = evaluate(ast, rng).total;
+        refCounts.set(total, (refCounts.get(total) ?? 0) + 1);
+      }
+
+      expect(fast.size, expr).toBe(refCounts.size);
+      for (const [val, count] of refCounts) {
+        expect(fast.get(val), `${expr} @ ${val}`).toBe(count / samples);
+      }
+    }
   });
 });

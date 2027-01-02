@@ -788,3 +788,358 @@ export function runPipeline(
 
   return { dice, total, resultMode };
 }
+
+// ─── Allocation-Free Scalar Total Pipeline (Monte Carlo Fast Path) ──────────
+
+/** Pre-partitioned modifiers for a single `DiceNode`, compiled once before a
+ *  Monte Carlo sampling loop so per-sample execution skips modifier filtering,
+ *  object allocation, expression string building, sorting, and crit marking
+ *  while preserving bit-for-bit identical RNG draw order and totals (e56eeeb4). */
+export interface CompiledDiceSampler {
+  readonly count: number;
+  readonly sides: DiceSides;
+  readonly maxSide: number;
+  readonly isFate: boolean;
+  readonly resultMode: "sum" | "success_count";
+  readonly rerollMods: readonly DiceModifier[];
+  readonly rerollOnceMods: readonly DiceModifier[];
+  readonly minFloor: number | null;
+  readonly maxCeiling: number | null;
+  readonly explodeMods: readonly DiceModifier[];
+  readonly compoundMods: readonly DiceModifier[];
+  readonly penetrateMods: readonly DiceModifier[];
+  readonly keepDropMods: readonly DiceModifier[];
+  readonly csCountMods: readonly DiceModifier[];
+  readonly cfCountMods: readonly DiceModifier[];
+  readonly simpleScalarSum: boolean;
+  readonly guaranteedRerollOverflow: boolean;
+}
+
+export function compileDiceSampler(node: DiceNode): CompiledDiceSampler {
+  const mods = node.modifiers;
+  const maxSide = resolveSides(node.sides);
+  const isFate = node.sides === "F";
+  const resultMode = node.resultMode ?? "sum";
+
+  const rerollMods = getModsByKind(mods, "reroll");
+  const rerollOnceMods = getModsByKind(mods, "reroll_once");
+  const minMods = getModsByKind(mods, "min");
+  const maxMods = getModsByKind(mods, "max");
+  const explodeMods = isFate ? [] : getModsByKind(mods, "explode");
+  const compoundMods = isFate ? [] : getModsByKind(mods, "compound");
+  const penetrateMods = isFate ? [] : getModsByKind(mods, "penetrate");
+  const keepDropMods = getModsByKind(mods, "kh", "kl", "dh", "dl");
+  const csCountMods = getModsByKind(mods, "cs_count");
+  const cfCountMods = getModsByKind(mods, "cf_count");
+
+  let minFloor: number | null = null;
+  for (const mod of minMods) {
+    const floor = mod.value!;
+    if (!Number.isFinite(floor)) {
+      throw new ParseError("Arithmetic overflow", 0);
+    }
+    if (minFloor === null || floor > minFloor) minFloor = floor;
+  }
+
+  let maxCeiling: number | null = null;
+  for (const mod of maxMods) {
+    const ceiling = mod.value!;
+    if (!Number.isFinite(ceiling)) {
+      throw new ParseError("Arithmetic overflow", 0);
+    }
+    if (maxCeiling === null || ceiling < maxCeiling) maxCeiling = ceiling;
+  }
+
+  let guaranteedRerollOverflow = false;
+  if (node.count > 0 && rerollMods.length > 0) {
+    let guaranteedRerolls = 0;
+    for (const mod of rerollMods) {
+      if (!mod.compare) continue;
+      if (countMatchingFaces(node.sides, mod.compare) === maxSide) {
+        guaranteedRerolls += node.count * MAX_REROLLS;
+        if (guaranteedRerolls > MAX_REROLL_ROLLS) {
+          guaranteedRerollOverflow = true;
+          break;
+        }
+      }
+    }
+  }
+
+  const simpleScalarSum =
+    resultMode === "sum" &&
+    rerollMods.length === 0 &&
+    rerollOnceMods.length === 0 &&
+    explodeMods.length === 0 &&
+    compoundMods.length === 0 &&
+    penetrateMods.length === 0 &&
+    keepDropMods.length === 0;
+
+  return {
+    count: node.count,
+    sides: node.sides,
+    maxSide,
+    isFate,
+    resultMode,
+    rerollMods,
+    rerollOnceMods,
+    minFloor,
+    maxCeiling,
+    explodeMods,
+    compoundMods,
+    penetrateMods,
+    keepDropMods,
+    csCountMods,
+    cfCountMods,
+    simpleScalarSum,
+    guaranteedRerollOverflow,
+  };
+}
+
+/** Execute a compiled dice sampler using a caller-owned flat numeric scratch
+ *  array (`scratch`) so zero per-die objects are allocated across samples.
+ *  Identical RNG draw sequence and total to `runPipeline(...).total`. */
+export function runCompiledDiceTotal(
+  spec: CompiledDiceSampler,
+  rng: RngFn,
+  scratch: number[],
+): number {
+  const { count, sides, maxSide, isFate, minFloor, maxCeiling } = spec;
+
+  // Fast scalar path: zero buffer writes when no reroll/explode/keep-drop/success-count.
+  // Covers e.g. `500d1000`, `500d1000sa`, `500d1000min2`, `4dF` in pure scalar arithmetic.
+  if (spec.simpleScalarSum) {
+    let sum = 0;
+    if (minFloor === null && maxCeiling === null) {
+      if (isFate) {
+        for (let i = 0; i < count; i++) sum += rng(0, 2) - 1;
+      } else {
+        for (let i = 0; i < count; i++) sum += rng(1, maxSide);
+      }
+    } else {
+      for (let i = 0; i < count; i++) {
+        let v = isFate ? rng(0, 2) - 1 : rng(1, maxSide);
+        if (minFloor !== null && v < minFloor) v = minFloor;
+        if (maxCeiling !== null && v > maxCeiling) v = maxCeiling;
+        sum += v;
+      }
+    }
+    return sum;
+  }
+
+  // Stage 1: Roll into flat numeric scratch buffer
+  scratch.length = count;
+  if (isFate) {
+    for (let i = 0; i < count; i++) scratch[i] = rng(0, 2) - 1;
+  } else {
+    for (let i = 0; i < count; i++) scratch[i] = rng(1, maxSide);
+  }
+
+  // Stage 2: Reroll
+  if (spec.rerollMods.length > 0 || spec.rerollOnceMods.length > 0) {
+    if (spec.guaranteedRerollOverflow) {
+      throw new ParseError(`Reroll limit of ${MAX_REROLL_ROLLS} exceeded`, 0);
+    }
+    let totalRerolls = 0;
+    for (let m = 0; m < spec.rerollMods.length; m++) {
+      const cp = spec.rerollMods[m]!.compare;
+      if (!cp) continue;
+      for (let i = 0; i < scratch.length; i++) {
+        let v = scratch[i]!;
+        let iterations = 0;
+        while (matchesCompare(v, cp) && iterations < MAX_REROLLS) {
+          if (totalRerolls >= MAX_REROLL_ROLLS) {
+            throw new ParseError(`Reroll limit of ${MAX_REROLL_ROLLS} exceeded`, 0);
+          }
+          totalRerolls++;
+          v = isFate ? rng(0, 2) - 1 : rng(1, maxSide);
+          iterations++;
+        }
+        scratch[i] = v;
+      }
+    }
+    for (let m = 0; m < spec.rerollOnceMods.length; m++) {
+      const cp = spec.rerollOnceMods[m]!.compare;
+      if (!cp) continue;
+      for (let i = 0; i < scratch.length; i++) {
+        if (matchesCompare(scratch[i]!, cp)) {
+          if (totalRerolls >= MAX_REROLL_ROLLS) {
+            throw new ParseError(`Reroll limit of ${MAX_REROLL_ROLLS} exceeded`, 0);
+          }
+          totalRerolls++;
+          scratch[i] = isFate ? rng(0, 2) - 1 : rng(1, maxSide);
+        }
+      }
+    }
+  }
+
+  // Stage 3: Min/Max Clamping (note: runPipeline applies all minMods then all maxMods,
+  // so minFloor is checked before maxCeiling — exact same semantics even when min > max).
+  if (minFloor !== null) {
+    for (let i = 0; i < scratch.length; i++) {
+      if (scratch[i]! < minFloor) scratch[i] = minFloor;
+    }
+  }
+  if (maxCeiling !== null) {
+    for (let i = 0; i < scratch.length; i++) {
+      if (scratch[i]! > maxCeiling) scratch[i] = maxCeiling;
+    }
+  }
+
+  // Stage 4: Explode / Compound / Penetrate
+  const totalExplodeMods =
+    spec.explodeMods.length + spec.compoundMods.length + spec.penetrateMods.length;
+  if (totalExplodeMods > 0) {
+    if (totalExplodeMods > 1 || scratch.length * MAX_EXPLOSIONS > MAX_EXPLOSION_ROLLS) {
+      let exactInitial = true;
+      let guaranteedRawDice = 0;
+      let guaranteedBonus = 0;
+      const allExp = [...spec.explodeMods, ...spec.compoundMods, ...spec.penetrateMods];
+      for (let m = 0; m < allExp.length; m++) {
+        const mod = allExp[m]!;
+        const threshold = getExplosionThreshold(mod, maxSide);
+        if (countMatchingFaces(sides, threshold) !== maxSide) break;
+        if (exactInitial) {
+          let matchingInitial = 0;
+          let inRangeKept = 0;
+          for (let i = 0; i < scratch.length; i++) {
+            const v = scratch[i]!;
+            if (matchesCompare(v, threshold)) matchingInitial++;
+            if (v >= 1 && v <= maxSide) inRangeKept++;
+          }
+          guaranteedBonus += matchingInitial * MAX_EXPLOSIONS;
+          if (guaranteedBonus > MAX_EXPLOSION_ROLLS) {
+            throw new ParseError(`Explosion roll limit of ${MAX_EXPLOSION_ROLLS} exceeded`, 0);
+          }
+          if (mod.kind === "compound") break;
+          guaranteedRawDice = matchingInitial * MAX_EXPLOSIONS + inRangeKept;
+          exactInitial = false;
+        } else {
+          guaranteedBonus += guaranteedRawDice * MAX_EXPLOSIONS;
+          if (guaranteedBonus > MAX_EXPLOSION_ROLLS) {
+            throw new ParseError(`Explosion roll limit of ${MAX_EXPLOSION_ROLLS} exceeded`, 0);
+          }
+          if (mod.kind === "compound") break;
+          guaranteedRawDice += guaranteedRawDice * MAX_EXPLOSIONS;
+        }
+      }
+    }
+
+    let totalExplosions = 0;
+    for (let m = 0; m < spec.explodeMods.length; m++) {
+      const threshold = getExplosionThreshold(spec.explodeMods[m]!, maxSide);
+      const originalCount = scratch.length;
+      for (let i = 0; i < originalCount; i++) {
+        let current = scratch[i]!;
+        let explosions = 0;
+        while (matchesCompare(current, threshold) && explosions < MAX_EXPLOSIONS) {
+          if (totalExplosions >= MAX_EXPLOSION_ROLLS) {
+            throw new ParseError(`Explosion roll limit of ${MAX_EXPLOSION_ROLLS} exceeded`, 0);
+          }
+          totalExplosions++;
+          const newValue = rng(1, maxSide);
+          scratch.push(newValue);
+          current = newValue;
+          explosions++;
+        }
+      }
+    }
+    for (let m = 0; m < spec.compoundMods.length; m++) {
+      const threshold = getExplosionThreshold(spec.compoundMods[m]!, maxSide);
+      for (let i = 0; i < scratch.length; i++) {
+        let current = scratch[i]!;
+        let sumVal = current;
+        let explosions = 0;
+        while (matchesCompare(current, threshold) && explosions < MAX_EXPLOSIONS) {
+          if (totalExplosions >= MAX_EXPLOSION_ROLLS) {
+            throw new ParseError(`Explosion roll limit of ${MAX_EXPLOSION_ROLLS} exceeded`, 0);
+          }
+          totalExplosions++;
+          const newValue = rng(1, maxSide);
+          sumVal += newValue;
+          current = newValue;
+          explosions++;
+        }
+        scratch[i] = sumVal;
+      }
+    }
+    for (let m = 0; m < spec.penetrateMods.length; m++) {
+      const threshold = getExplosionThreshold(spec.penetrateMods[m]!, maxSide);
+      const originalCount = scratch.length;
+      for (let i = 0; i < originalCount; i++) {
+        let current = scratch[i]!;
+        let explosions = 0;
+        while (matchesCompare(current, threshold) && explosions < MAX_EXPLOSIONS) {
+          if (totalExplosions >= MAX_EXPLOSION_ROLLS) {
+            throw new ParseError(`Explosion roll limit of ${MAX_EXPLOSION_ROLLS} exceeded`, 0);
+          }
+          totalExplosions++;
+          const rawValue = rng(1, maxSide);
+          scratch.push(Math.max(1, rawValue - 1));
+          current = rawValue;
+          explosions++;
+        }
+      }
+    }
+  }
+
+  // Stage 5: Keep/Drop — sort flat numbers ascending ONCE, then adjust [lo, hi) window.
+  let lo = 0;
+  let hi = scratch.length;
+  if (spec.keepDropMods.length > 0 && hi > 0) {
+    scratch.sort((a, b) => a - b);
+    for (let m = 0; m < spec.keepDropMods.length; m++) {
+      const mod = spec.keepDropMods[m]!;
+      const n = mod.value ?? 1;
+      const len = hi - lo;
+      if (len <= 0) break;
+      switch (mod.kind) {
+        case "kh": {
+          const drop = Math.max(0, len - n);
+          lo += Math.min(len, drop);
+          break;
+        }
+        case "kl": {
+          hi = lo + Math.min(len, Math.max(0, n));
+          break;
+        }
+        case "dh": {
+          hi -= Math.min(len, Math.max(0, n));
+          break;
+        }
+        case "dl": {
+          lo += Math.min(len, Math.max(0, n));
+          break;
+        }
+      }
+    }
+  }
+
+  // Stages 6 & 7 (sort & critical mark) are display-only and never affect total.
+
+  // Stage 8: Total
+  if (spec.resultMode === "sum") {
+    let sum = 0;
+    for (let i = lo; i < hi; i++) sum += scratch[i]!;
+    return sum;
+  }
+
+  let net = 0;
+  for (let i = lo; i < hi; i++) {
+    const v = scratch[i]!;
+    for (let m = 0; m < spec.csCountMods.length; m++) {
+      const cp = spec.csCountMods[m]!.compare;
+      if (cp && matchesCompare(v, cp)) {
+        net++;
+        break;
+      }
+    }
+    for (let m = 0; m < spec.cfCountMods.length; m++) {
+      const cp = spec.cfCountMods[m]!.compare;
+      if (cp && matchesCompare(v, cp)) {
+        net--;
+        break;
+      }
+    }
+  }
+  return net;
+}

@@ -198,7 +198,7 @@ export function formatComparison(
 export function formatVersus(
   exprA: string,
   exprB: string,
-  cmp: DistributionComparison,
+  cmp: Pick<DistributionComparison, "pAGreater" | "pEqual" | "pBGreater">,
   meanMargin: number,
 ): string {
   const pct = (p: number) => `${(p * 100).toFixed(1)}%`;

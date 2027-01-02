@@ -33,6 +33,7 @@ export {
   computeDistributionWithMethod,
   classifyModifier,
   compareDistributions,
+  compareDistributionsSummary,
   negateDistribution,
 } from "./analyze/distribution.js";
 export type {
@@ -42,6 +43,7 @@ export type {
   ModelledCaps,
   ModifierFamily,
   DistributionComparison,
+  DistributionComparisonSummary,
 } from "./analyze/distribution.js";
 export {
   computeStats,

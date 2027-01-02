@@ -27,7 +27,10 @@ import {
 import { parse, ParseError } from "../parser/parser.js";
 import { LexerError } from "../parser/lexer.js";
 import { evaluate } from "../engine/roller.js";
-import { computeDistributionWithMethod, compareDistributions } from "../analyze/distribution.js";
+import {
+  computeDistributionWithMethod,
+  compareDistributionsSummary,
+} from "../analyze/distribution.js";
 import type { DistributionWithMethod } from "../analyze/distribution.js";
 import {
   computeStats,
@@ -423,13 +426,6 @@ function methodFields(
   };
 }
 
-/** Mean of a distribution (Σ v·p). Used for the `compare` margin mean. */
-function distributionMean(dist: Distribution): number {
-  let mean = 0;
-  for (const [v, p] of dist) mean += v * p;
-  return mean;
-}
-
 /** The head-to-head win-probability verdict for two distributions. Same shape
  *  on both transports. (FT-ANA-002) */
 export interface Versus {
@@ -444,15 +440,17 @@ export interface Versus {
 }
 
 /** Compute the {@link Versus} verdict from two distributions via
- *  {@link compareDistributions}. Shared by the bridge `compare` method and the
- *  MCP `compare_dice` tool so both transports report identical win odds. */
+ *  {@link compareDistributionsSummary} (O((|A|+|B|) log (|A|+|B|)) sorted sweep,
+ *  avoiding unnecessary O(|A|*|B|) margin convolution — e52a07cf). Shared by
+ *  the bridge `compare` method and the MCP `compare_dice` tool so both
+ *  transports report identical win odds. */
 export function makeVersus(a: Distribution, b: Distribution): Versus {
-  const cmp = compareDistributions(a, b);
+  const cmp = compareDistributionsSummary(a, b);
   return {
     pAGreater: cmp.pAGreater,
     pEqual: cmp.pEqual,
     pBGreater: cmp.pBGreater,
-    marginMean: distributionMean(cmp.margin),
+    marginMean: cmp.marginMean,
   };
 }
 
