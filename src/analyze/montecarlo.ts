@@ -1,8 +1,13 @@
 import type { ASTNode } from "../parser/ast.js";
 import { ParseError } from "../parser/parser.js";
-import { estimateAstAnalyzeRolls } from "../engine/pipeline.js";
-import { evaluate } from "../engine/roller.js";
-import { seededRngWithDraws } from "../engine/random.js";
+import {
+  compileDiceSampler,
+  estimateAstAnalyzeRolls,
+  runCompiledDiceTotal,
+  type CompiledDiceSampler,
+} from "../engine/pipeline.js";
+import { MAX_EXPRESSION_DRAWS } from "../engine/roller.js";
+import { seededRngWithDraws, type RngFn } from "../engine/random.js";
 import type { Distribution } from "./distribution.js";
 
 /** Default number of Monte-Carlo iterations. Exported so the analyze path can
@@ -17,14 +22,84 @@ export const MAX_ANALYZE_DICE = 1_000;
 
 const DEFAULT_SAMPLES = DEFAULT_MONTE_CARLO_SAMPLES;
 
+function checkedFinite(value: number): number {
+  if (!Number.isFinite(value)) {
+    throw new ParseError("Arithmetic overflow", 0);
+  }
+  return value === 0 ? 0 : value;
+}
+
+type CompiledEvalNode =
+  | { readonly type: "number"; readonly value: number }
+  | { readonly type: "dice"; readonly spec: CompiledDiceSampler }
+  | {
+      readonly type: "binary";
+      readonly op: "+" | "-" | "*" | "/";
+      readonly left: CompiledEvalNode;
+      readonly right: CompiledEvalNode;
+    }
+  | { readonly type: "unary_minus"; readonly operand: CompiledEvalNode };
+
+function compileAstForTotal(node: ASTNode): CompiledEvalNode {
+  switch (node.type) {
+    case "number":
+      return { type: "number", value: checkedFinite(node.value) };
+    case "dice":
+      return { type: "dice", spec: compileDiceSampler(node) };
+    case "binary":
+      return {
+        type: "binary",
+        op: node.op,
+        left: compileAstForTotal(node.left),
+        right: compileAstForTotal(node.right),
+      };
+    case "unary_minus":
+      return { type: "unary_minus", operand: compileAstForTotal(node.operand) };
+  }
+}
+
+function evalCompiledTotal(
+  node: CompiledEvalNode,
+  rng: RngFn,
+  scratch: number[],
+): number {
+  switch (node.type) {
+    case "number":
+      return node.value;
+    case "dice":
+      return checkedFinite(runCompiledDiceTotal(node.spec, rng, scratch));
+    case "binary": {
+      const left = evalCompiledTotal(node.left, rng, scratch);
+      const right = evalCompiledTotal(node.right, rng, scratch);
+      switch (node.op) {
+        case "+":
+          return checkedFinite(left + right);
+        case "-":
+          return checkedFinite(left - right);
+        case "*":
+          return checkedFinite(left * right);
+        case "/":
+          if (right === 0) {
+            throw new ParseError("Division by zero", 0);
+          }
+          return checkedFinite(Math.floor(left / right));
+      }
+      break;
+    }
+    case "unary_minus":
+      return checkedFinite(-evalCompiledTotal(node.operand, rng, scratch));
+  }
+  return 0;
+}
+
 /** Monte Carlo simulation to estimate distribution.
  *
- *  COST CONTRACT (V1-001 / V1-002): this runs DEFAULT_SAMPLES iterations, each
- *  calling evaluate(ast). Cost is O(samples × rollsPerSample). Both the static
- *  AST roll estimate (accounting for stacked explosions `101^k` and rerolls) AND
- *  a live RNG-draw counter (`samples × MAX_ANALYZE_DICE`) are enforced here so
- *  neither `analyze()` nor direct `monteCarloDistribution()` callers can run
- *  unbounded work. */
+ *  COST CONTRACT (V1-001 / V1-002 / e56eeeb4): runs `samples` iterations over a
+ *  pre-compiled numeric sampler that skips per-die object allocations,
+ *  expression serialization, and display-only sorting while producing bit-for-bit
+ *  identical totals and RNG draws as `evaluate(ast, rng)`. Both the static AST
+ *  roll estimate AND a live RNG-draw counter (`samples × MAX_ANALYZE_DICE`, plus
+ *  per-sample `MAX_EXPRESSION_DRAWS`) are enforced here. */
 export function monteCarloDistribution(
   ast: ASTNode,
   samples: number = DEFAULT_SAMPLES,
@@ -38,20 +113,29 @@ export function monteCarloDistribution(
     );
   }
 
+  const compiled = compileAstForTotal(ast);
   const counts = new Map<number, number>();
+  const scratch: number[] = [];
 
   // F-AT-005: use ONE generator for the whole run so each sample is an
-  // independent draw from a continuous high-quality stream. The old code created
-  // a FRESH seededRng(i * 2654435761) inside the loop and consumed only its
-  // first outputs — successive samples were then a correlated low-discrepancy
-  // lattice (mulberry32's first output is largely determined by its seed), not
-  // independent draws. Seed once with a fixed constant for determinism.
+  // independent draw from a continuous high-quality stream.
   const { rng, takeDraws } = seededRngWithDraws(0x9e3779b9); // fixed seed → reproducible runs
+  let sampleDraws = 0;
+  const budgetedRng: RngFn = (min, max) => {
+    if (++sampleDraws > MAX_EXPRESSION_DRAWS) {
+      throw new ParseError(
+        `Expression RNG draw limit of ${MAX_EXPRESSION_DRAWS} exceeded`,
+        0,
+      );
+    }
+    return rng(min, max);
+  };
   const maxRolls = Math.max(1, samples) * MAX_ANALYZE_DICE;
   let totalRolls = 0;
 
   for (let i = 0; i < samples; i++) {
-    const result = evaluate(ast, rng);
+    sampleDraws = 0;
+    const total = evalCompiledTotal(compiled, budgetedRng, scratch);
     totalRolls += takeDraws();
     if (totalRolls > maxRolls) {
       throw new ParseError(
@@ -59,7 +143,7 @@ export function monteCarloDistribution(
         0,
       );
     }
-    counts.set(result.total, (counts.get(result.total) ?? 0) + 1);
+    counts.set(total, (counts.get(total) ?? 0) + 1);
   }
 
   // Convert counts to probabilities

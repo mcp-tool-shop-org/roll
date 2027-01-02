@@ -13,7 +13,7 @@ import { seededRng } from "./engine/random.js";
 import {
   computeDistribution,
   computeDistributionWithMethod,
-  compareDistributions,
+  compareDistributionsSummary,
 } from "./analyze/distribution.js";
 import {
   computeStats,
@@ -603,10 +603,9 @@ function handleCompare(expr1: string, expr2: string, json: boolean, io: IO): voi
   const stats1 = computeStats(dist1);
   const stats2 = computeStats(dist2);
 
-  // FT-ANA-002: the head-to-head verdict — P(A>B), P(tie), P(B>A) — and the
-  // mean margin E[A−B] (= mean(A) − mean(B)). This is the balance answer the two
-  // independent stat blocks alone don't give.
-  const cmp = compareDistributions(dist1, dist2);
+  // FT-ANA-002 / e52a07cf: O((|A|+|B|) log (|A|+|B|)) head-to-head verdict —
+  // P(A>B), P(tie), P(B>A) — without allocating an O(|A|*|B|) margin map.
+  const cmp = compareDistributionsSummary(dist1, dist2);
   const meanMargin = stats1.mean - stats2.mean;
 
   if (json) {
