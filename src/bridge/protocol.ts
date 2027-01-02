@@ -30,6 +30,10 @@ export const RPC_METHOD_NOT_FOUND = -32601;
 export const RPC_INVALID_PARAMS = -32602;
 export const RPC_INTERNAL_ERROR = -32603;
 
+/** Maximum number of JSON-RPC requests accepted in a single batch array across
+ *  both bridge and MCP transports (prevents batch-array CPU/memory exhaustion). */
+export const MAX_JSONRPC_BATCH_SIZE = 100;
+
 // ─── Logging seam (P-BND-001) ────────────────────────────────────────────────
 
 /**

@@ -446,6 +446,9 @@ function convolveDense(
   const aLen = aProbs.length;
   const bLen = bProbs.length;
   const outLen = aLen + bLen - 1;
+  if (outLen > MAX_EXACT_STATES || aLen * bLen > MAX_EXACT_STATES) {
+    throw new ExactTooLargeError();
+  }
   const outOffset = checkedFinite(a.offset + b.offset);
   if (!Number.isSafeInteger(outOffset + outLen - 1)) {
     throw new ParseError("Arithmetic overflow", 0);
@@ -470,6 +473,9 @@ function squareDense(a: DenseDistribution): DenseDistribution {
   const aProbs = a.probs;
   const aLen = aProbs.length;
   const outLen = 2 * aLen - 1;
+  if (outLen > MAX_EXACT_STATES || (aLen * (aLen + 1)) / 2 > MAX_EXACT_STATES) {
+    throw new ExactTooLargeError();
+  }
   const outOffset = checkedFinite(a.offset * 2);
   if (!Number.isSafeInteger(outOffset + outLen - 1)) {
     throw new ParseError("Arithmetic overflow", 0);
@@ -617,16 +623,34 @@ export function convolveN(single: Distribution, count: number): Distribution {
       if (isUniformContiguous(dense)) {
         return fromDense(convolveUniformDense(dense, count));
       }
-      // General dense distribution: exponentiation by squaring (binary exponentiation).
+      // General dense distribution: exponentiation by squaring (binary exponentiation)
+      // with strict cumulative + per-step work guard so non-uniform large pools
+      // (e.g. 1000d101min2) abandon to bounded Monte Carlo instead of stalling.
       let acc: DenseDistribution | null = null;
       let base: DenseDistribution = dense;
       let n = count;
+      let cumulativeOps = 0;
       while (n > 0) {
         if ((n & 1) === 1) {
-          acc = acc ? convolveDense(acc, base) : base;
+          if (acc) {
+            const stepOps = acc.probs.length * base.probs.length;
+            cumulativeOps += stepOps;
+            if (stepOps > MAX_EXACT_STATES || cumulativeOps > MAX_EXACT_STATES) {
+              throw new ExactTooLargeError();
+            }
+            acc = convolveDense(acc, base);
+          } else {
+            acc = base;
+          }
         }
         n >>>= 1;
         if (n > 0) {
+          const bLen = base.probs.length;
+          const stepOps = (bLen * (bLen + 1)) / 2;
+          cumulativeOps += stepOps;
+          if (stepOps > MAX_EXACT_STATES || cumulativeOps > MAX_EXACT_STATES) {
+            throw new ExactTooLargeError();
+          }
           base = squareDense(base);
         }
       }
@@ -652,74 +676,201 @@ export function convolveN(single: Distribution, count: number): Distribution {
 
 // ─── Exact strategies ────────────────────────────────────────────────────────
 
-/** Distribution with keep/drop via full enumeration over the post-reroll,
- *  post-min/max single-die distribution (Stages 1-3 -> Stage 5 -> Stage 8). */
+/** Compute the contiguous kept index interval `[lo, hi)` of a sorted `count`-die
+ *  array after applying all keep/drop modifiers (`kh`/`kl`/`dh`/`dl`) in order. */
+function computeKeepDropRange(
+  count: number,
+  modifiers: DiceModifier[],
+): [number, number] {
+  let lo = 0;
+  let hi = count;
+  for (const mod of modifiers) {
+    if (
+      mod.kind !== "kh" &&
+      mod.kind !== "kl" &&
+      mod.kind !== "dh" &&
+      mod.kind !== "dl"
+    ) {
+      continue;
+    }
+    const len = hi - lo;
+    const n = Math.max(0, mod.value ?? 1);
+    switch (mod.kind) {
+      case "kh":
+        lo = lo + Math.max(0, len - n);
+        break;
+      case "kl":
+        hi = lo + Math.min(len, n);
+        break;
+      case "dh":
+        hi = lo + Math.max(0, len - n);
+        break;
+      case "dl":
+        lo = Math.min(hi, lo + n);
+        break;
+    }
+  }
+  return [lo, hi];
+}
+
+/** Distribution with keep/drop via exact polynomial conditional-binomial DP
+ *  over sorted die faces (Stages 1-3 -> Stage 5 -> Stage 8).
+ *
+ *  Instead of enumerating |faces|^count ordered tuples (exponential), we sweep
+ *  distinct faces in ascending order and distribute `k` of the remaining dice
+ *  onto the current face via Binomial(rem, p_f / remainingProb), adding the
+ *  exact number of those `k` dice whose sorted ranks fall inside `[lo, hi)`. */
 function enumerateKeepDrop(
   node: DiceNode,
   singleDieDist: Distribution,
 ): Distribution | null {
-  const entries = [...singleDieDist.entries()];
-  const totalStates = Math.pow(entries.length, node.count);
-  if (totalStates > MAX_EXACT_STATES) return null;
+  const N = node.count;
+  const [lo, hi] = computeKeepDropRange(N, node.modifiers);
+  if (lo >= hi) {
+    return new Map([[0, 1]]);
+  }
 
-  const dist: Distribution = new Map();
-  const rolls = new Array<number>(node.count);
+  const sortedFaces = [...singleDieDist.entries()]
+    .filter(([, p]) => p > 0)
+    .sort((a, b) => a[0] - b[0]);
+  const F = sortedFaces.length;
+  if (F === 0) return new Map();
 
-  function enumerate(depth: number, prob: number): void {
-    if (depth === node.count) {
-      const sorted = [...rolls].sort((a, b) => a - b);
-      let kept = sorted.slice();
-
-      for (const mod of node.modifiers) {
-        if (mod.kind !== "kh" && mod.kind !== "kl" && mod.kind !== "dh" && mod.kind !== "dl") continue;
-        const n = mod.value ?? 1;
-        switch (mod.kind) {
-          case "kh":
-            kept = kept.slice(Math.max(0, kept.length - n));
-            break;
-          case "kl":
-            kept = kept.slice(0, n);
-            break;
-          case "dh":
-            kept = kept.slice(0, Math.max(0, kept.length - n));
-            break;
-          case "dl":
-            kept = kept.slice(n);
-            break;
+  // Map each face to its numeric contribution (face value or net success count).
+  const isSuccessCount = node.resultMode === "success_count";
+  const csMods = isSuccessCount
+    ? node.modifiers.filter((m) => m.kind === "cs_count")
+    : [];
+  const cfMods = isSuccessCount
+    ? node.modifiers.filter((m) => m.kind === "cf_count")
+    : [];
+  const contribs = new Array<number>(F);
+  for (let i = 0; i < F; i++) {
+    const face = sortedFaces[i]![0];
+    if (!isSuccessCount) {
+      contribs[i] = face;
+    } else {
+      let c = 0;
+      for (const mod of csMods) {
+        if (mod.compare && matchesCompare(face, mod.compare)) {
+          c++;
+          break;
         }
       }
-
-      // Compute total based on result mode (Stage 8)
-      let total: number;
-      if (node.resultMode === "success_count") {
-        const csMods = node.modifiers.filter((m) => m.kind === "cs_count");
-        const cfMods = node.modifiers.filter((m) => m.kind === "cf_count");
-        total = 0;
-        for (const v of kept) {
-          for (const mod of csMods) {
-            if (mod.compare && matchesCompare(v, mod.compare)) { total++; break; }
-          }
-          for (const mod of cfMods) {
-            if (mod.compare && matchesCompare(v, mod.compare)) { total--; break; }
-          }
+      for (const mod of cfMods) {
+        if (mod.compare && matchesCompare(face, mod.compare)) {
+          c--;
+          break;
         }
-      } else {
-        total = kept.reduce((a, b) => a + b, 0);
       }
-
-      dist.set(total, (dist.get(total) ?? 0) + prob);
-      return;
-    }
-
-    for (const [face, pFace] of entries) {
-      if (pFace <= 0) continue;
-      rolls[depth] = face;
-      enumerate(depth + 1, prob * pFace || Number.MIN_VALUE);
+      contribs[i] = c;
     }
   }
 
-  enumerate(0, 1);
-  return dist;
+  // Suffix probability totals for exact conditional Binomial(rem, p_f / remP).
+  const suffixProb = new Float64Array(F);
+  let accP = 0;
+  for (let i = F - 1; i >= 0; i--) {
+    accP += sortedFaces[i]![1];
+    suffixProb[i] = accP;
+  }
+
+  // Precompute log(k!) for overflow-free binomial probabilities at any N.
+  const logFact = new Float64Array(N + 1);
+  for (let i = 2; i <= N; i++) {
+    logFact[i] = logFact[i - 1]! + Math.log(i);
+  }
+
+  function binomRow(rem: number, q: number): Float64Array {
+    const row = new Float64Array(rem + 1);
+    if (q <= 0) {
+      row[0] = 1;
+      return row;
+    }
+    if (q >= 1) {
+      row[rem] = 1;
+      return row;
+    }
+    const logQ = Math.log(q);
+    const logOneMinusQ = Math.log1p(-q);
+    const lfRem = logFact[rem]!;
+    for (let k = 0; k <= rem; k++) {
+      const p = Math.exp(
+        lfRem - logFact[k]! - logFact[rem - k]! + k * logQ + (rem - k) * logOneMinusQ,
+      );
+      row[k] = p > 0 ? p : Number.MIN_VALUE;
+    }
+    return row;
+  }
+
+  // dp[placed] maps accumulated kept sum -> probability after processing faces 0..f-1.
+  let dp: Array<Map<number, number> | null> = new Array(N + 1).fill(null);
+  dp[0] = new Map([[0, 1]]);
+  let dpOps = 0;
+
+  for (let f = 0; f < F; f++) {
+    const pFace = sortedFaces[f]![1];
+    const remP = suffixProb[f]!;
+    const q = f === F - 1 || remP <= 0 ? 1 : Math.min(1, pFace / remP);
+    const contrib = contribs[f]!;
+    const isLast = f === F - 1;
+
+    const nextDp: Array<Map<number, number> | null> = new Array(N + 1).fill(null);
+
+    // Precompute binomial probability rows per distinct `rem` needed at this face.
+    const binomCache = new Map<number, Float64Array>();
+
+    for (let placed = 0; placed <= N; placed++) {
+      const stateMap = dp[placed];
+      if (!stateMap || stateMap.size === 0) continue;
+
+      const rem = N - placed;
+      const kMin = isLast ? rem : 0;
+      const kMax = rem;
+
+      let bRow: Float64Array | undefined;
+      if (!isLast) {
+        bRow = binomCache.get(rem);
+        if (!bRow) {
+          bRow = binomRow(rem, q);
+          binomCache.set(rem, bRow);
+        }
+      }
+
+      for (let k = kMin; k <= kMax; k++) {
+        const bProb = isLast ? 1 : bRow![k]!;
+        if (bProb <= 0) continue;
+
+        const nextPlaced = placed + k;
+        const keptCount = Math.max(
+          0,
+          Math.min(nextPlaced, hi) - Math.max(placed, lo),
+        );
+        const delta = checkedFinite(keptCount * contrib);
+
+        let targetMap = nextDp[nextPlaced];
+        if (!targetMap) {
+          targetMap = new Map();
+          nextDp[nextPlaced] = targetMap;
+        }
+
+        dpOps += stateMap.size;
+        if (dpOps > MAX_EXACT_STATES) {
+          return null;
+        }
+
+        for (const [sum, prob] of stateMap) {
+          const newSum = checkedFinite(sum + delta);
+          const addProb = prob * bProb || Number.MIN_VALUE;
+          targetMap.set(newSum, (targetMap.get(newSum) ?? 0) + addProb);
+        }
+      }
+    }
+
+    dp = nextDp;
+  }
+
+  return dp[N] ?? new Map();
 }
 
 /** Distribution for exploding/compounding/penetrating dice via iterative depth

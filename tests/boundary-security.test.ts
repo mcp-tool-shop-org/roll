@@ -299,6 +299,7 @@ describe("M4 — HTTP transport hardening", () => {
   it("accepts a small valid request body", async () => {
     const r = await fetch(`${base}/rpc`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
     });
     expect(r.status).toBe(200);
@@ -311,6 +312,7 @@ describe("M4 — HTTP transport hardening", () => {
     const huge = "x".repeat(8 * 1024 * 1024 + 1024);
     const r = await fetch(`${base}/rpc`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping", params: { pad: huge } }),
     }).catch((e) => e as Error);
     if (r instanceof Error) {

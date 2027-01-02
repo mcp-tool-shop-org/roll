@@ -151,7 +151,11 @@ describe("V2-003 — HTTP body cap admits real collections, still bounds abuse",
     // Prove the test actually exercises the >64KB regime.
     expect(Buffer.byteLength(body, "utf8")).toBeGreaterThan(64 * 1024);
 
-    const r = await fetch(`${base}/rpc`, { method: "POST", body });
+    const r = await fetch(`${base}/rpc`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
     expect(r.status).toBe(200);
     const json = (await r.json()) as JsonRpcResponse;
     expect(json.error).toBeUndefined();
@@ -161,7 +165,11 @@ describe("V2-003 — HTTP body cap admits real collections, still bounds abuse",
   it("still rejects a body over the NEW cap with 413 (or a destroyed socket)", async () => {
     const huge = "x".repeat(MAX_BODY_BYTES + 64 * 1024);
     const body = JSON.stringify(req("ping", { pad: huge }));
-    const r = await fetch(`${base}/rpc`, { method: "POST", body }).catch((e) => e as Error);
+    const r = await fetch(`${base}/rpc`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    }).catch((e) => e as Error);
     if (r instanceof Error) {
       expect(r).toBeInstanceOf(Error); // socket destroyed mid-stream is acceptable
     } else {
@@ -172,7 +180,11 @@ describe("V2-003 — HTTP body cap admits real collections, still bounds abuse",
   it("the 413 message reflects the real (raised) limit, not a stale 64KB", async () => {
     const huge = "x".repeat(MAX_BODY_BYTES + 64 * 1024);
     const body = JSON.stringify(req("ping", { pad: huge }));
-    const r = await fetch(`${base}/rpc`, { method: "POST", body }).catch((e) => e as Error);
+    const r = await fetch(`${base}/rpc`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    }).catch((e) => e as Error);
     if (!(r instanceof Error)) {
       expect(r.status).toBe(413);
       const json = (await r.json()) as { error: string };

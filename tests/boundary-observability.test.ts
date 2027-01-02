@@ -151,6 +151,7 @@ describe("P-BND-002 — verbose request observability", () => {
 
     const r = await fetch(`${base}/rpc`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(req("ping", undefined, 7)),
     });
     expect(r.status).toBe(200);
@@ -170,6 +171,7 @@ describe("P-BND-002 — verbose request observability", () => {
 
     await fetch(`${base}/rpc`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(req("nope_unknown", undefined, 9)),
     });
 
@@ -186,7 +188,11 @@ describe("P-BND-002 — verbose request observability", () => {
     const addr = server.address() as AddressInfo;
     base = `http://127.0.0.1:${addr.port}`;
 
-    await fetch(`${base}/rpc`, { method: "POST", body: JSON.stringify(req("ping")) });
+    await fetch(`${base}/rpc`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req("ping")),
+    });
 
     // Only the banner should be present, never a per-request trace.
     expect(log.infos.some((l) => l.includes("method="))).toBe(false);

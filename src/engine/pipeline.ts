@@ -23,6 +23,13 @@ export interface PipelineResult {
 export const MAX_EXPLOSIONS = 100;
 export const MAX_REROLLS = 100;
 /**
+ * Hard cap on the total reroll draws performed inside `stageReroll` for a
+ * single dice group (mirrors `MAX_EXPLOSION_ROLLS = 10_000` on Stage 4).
+ * Prevents stacked reroll modifiers (e.g. `10000d6r<=6r<=6...`) from executing
+ * millions of synchronous RNG draws.
+ */
+export const MAX_REROLL_ROLLS = 10_000;
+/**
  * Hard cap on the total bonus rolls performed inside `stageExplode` for a
  * single dice group (mirrors `MAX_DICE_COUNT = 10_000` on Stage 1). A single
  * modifier on ≤100 dice does at most `100 × 100 = 10_000` bonus rolls, so normal
@@ -335,6 +342,33 @@ export function stageReroll(
   const rerollMods = getModsByKind(mods, "reroll");
   const rerollOnceMods = getModsByKind(mods, "reroll_once");
 
+  if (rerollMods.length === 0 && rerollOnceMods.length === 0) return;
+
+  // Fast pre-check when unlimited reroll modifiers match every raw face:
+  // reject guaranteed >MAX_REROLL_ROLLS blow-ups in O(mods) before burning RNG.
+  const maxSide = resolveSides(sides);
+  let keptCount = 0;
+  for (const die of dice) {
+    if (die.kept) keptCount++;
+  }
+  if (keptCount > 0 && rerollMods.length > 0) {
+    let guaranteedRerolls = 0;
+    for (const mod of rerollMods) {
+      if (!mod.compare) continue;
+      if (countMatchingFaces(sides, mod.compare) === maxSide) {
+        guaranteedRerolls += keptCount * MAX_REROLLS;
+        if (guaranteedRerolls > MAX_REROLL_ROLLS) {
+          throw new ParseError(
+            `Reroll limit of ${MAX_REROLL_ROLLS} exceeded`,
+            0,
+          );
+        }
+      }
+    }
+  }
+
+  let totalRerolls = 0;
+
   // Unlimited reroll: keep rerolling while any compare matches (capped)
   for (const mod of rerollMods) {
     if (!mod.compare) continue;
@@ -342,6 +376,13 @@ export function stageReroll(
       if (!die.kept) continue;
       let iterations = 0;
       while (matchesCompare(die.value, mod.compare) && iterations < MAX_REROLLS) {
+        if (totalRerolls >= MAX_REROLL_ROLLS) {
+          throw new ParseError(
+            `Reroll limit of ${MAX_REROLL_ROLLS} exceeded`,
+            0,
+          );
+        }
+        totalRerolls++;
         die.rerolledFrom = die.rerolledFrom ?? die.value;
         die.value = rollSingleDie(sides, rng);
         iterations++;
@@ -355,6 +396,13 @@ export function stageReroll(
     for (const die of dice) {
       if (!die.kept) continue;
       if (matchesCompare(die.value, mod.compare)) {
+        if (totalRerolls >= MAX_REROLL_ROLLS) {
+          throw new ParseError(
+            `Reroll limit of ${MAX_REROLL_ROLLS} exceeded`,
+            0,
+          );
+        }
+        totalRerolls++;
         die.rerolledFrom = die.value;
         die.value = rollSingleDie(sides, rng);
       }
