@@ -21,8 +21,9 @@ import {
   targetForProbability,
 } from "../analyze/stats.js";
 import { seededRng, cryptoRng } from "../engine/random.js";
-import { rollGameTable } from "../tables/engine.js";
+import { rollGameTable, MAX_TOTAL_TABLE_EVALUATIONS } from "../tables/engine.js";
 import { analyzeCollection } from "../tables/analyze.js";
+import { assertCollectionBounds } from "../tables/validate.js";
 import { serializeTableAnalysis, makeVersus } from "../bridge/handler.js";
 import type { RngFn } from "../engine/random.js";
 import type { GameTableCollection, TableContext } from "../tables/schema.js";
@@ -35,6 +36,7 @@ import {
   RPC_METHOD_NOT_FOUND,
   RPC_INVALID_PARAMS,
   RPC_INTERNAL_ERROR,
+  MAX_JSONRPC_BATCH_SIZE,
   stderrLogger,
 } from "../bridge/protocol.js";
 import type { Logger } from "../bridge/protocol.js";
@@ -157,7 +159,9 @@ function requireCollection(
       throw new ToolValidationError(`Table "${(t as { table?: unknown }).table}" requires an "entries" array`);
     }
   }
-  return c as GameTableCollection;
+  const typed = c as GameTableCollection;
+  assertCollectionBounds(typed);
+  return typed;
 }
 
 // ─── Server info ─────────────────────────────────────────────────────────────
@@ -315,10 +319,11 @@ function handleToolCall(name: string, args: Record<string, unknown>): unknown {
       const collection = requireCollection(args, "collection");
       const context = (args.context ?? {}) as TableContext;
       const count = optionalCount(args, "count", 1);
+      const budget = { evaluations: 0, max: MAX_TOTAL_TABLE_EVALUATIONS };
 
       const results = [];
       for (let i = 0; i < count; i++) {
-        results.push(...rollGameTable(collection, tableName, context));
+        results.push(...rollGameTable(collection, tableName, context, cryptoRng, 0, budget));
       }
       return results;
     }
@@ -479,6 +484,16 @@ export function dispatch(raw: string): McpResponse | McpResponse[] | null {
   if (Array.isArray(parsed)) {
     if (parsed.length === 0) {
       return { jsonrpc: "2.0", id: null, error: { code: RPC_INVALID_REQUEST, message: "Invalid request: empty batch" } };
+    }
+    if (parsed.length > MAX_JSONRPC_BATCH_SIZE) {
+      return {
+        jsonrpc: "2.0",
+        id: null,
+        error: {
+          code: RPC_INVALID_REQUEST,
+          message: `Invalid request: batch size (${parsed.length}) exceeds maximum of ${MAX_JSONRPC_BATCH_SIZE}`,
+        },
+      };
     }
     const responses: McpResponse[] = [];
     for (const item of parsed) {

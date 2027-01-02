@@ -21,6 +21,7 @@ import {
   RPC_INTERNAL_ERROR,
   RPC_PARSE_ERROR,
   RPC_INVALID_REQUEST,
+  MAX_JSONRPC_BATCH_SIZE,
   stderrLogger,
 } from "./protocol.js";
 import { parse, ParseError } from "../parser/parser.js";
@@ -37,8 +38,9 @@ import {
   targetForProbability,
 } from "../analyze/stats.js";
 import { cryptoRng, seededRng } from "../engine/random.js";
-import { rollGameTable } from "../tables/engine.js";
+import { rollGameTable, MAX_TOTAL_TABLE_EVALUATIONS } from "../tables/engine.js";
 import { analyzeCollection } from "../tables/analyze.js";
+import { assertCollectionBounds } from "../tables/validate.js";
 import type { RngFn } from "../engine/random.js";
 import type { GameTableCollection, TableContext } from "../tables/schema.js";
 import type { TableAnalysis } from "../tables/analyze.js";
@@ -84,13 +86,23 @@ export class BridgeHandler {
       return { jsonrpc: "2.0", id: null, error: { code: RPC_PARSE_ERROR, message: "Parse error" } };
     }
 
-    // Batch: array of requests. Process each; an empty array is invalid.
+    // Batch: array of requests. Process each; an empty or oversized array is invalid.
     if (Array.isArray(parsed)) {
       if (parsed.length === 0) {
         return {
           jsonrpc: "2.0",
           id: null,
           error: { code: RPC_INVALID_REQUEST, message: "Invalid request: empty batch" },
+        };
+      }
+      if (parsed.length > MAX_JSONRPC_BATCH_SIZE) {
+        return {
+          jsonrpc: "2.0",
+          id: null,
+          error: {
+            code: RPC_INVALID_REQUEST,
+            message: `Invalid request: batch size (${parsed.length}) exceeds maximum of ${MAX_JSONRPC_BATCH_SIZE}`,
+          },
         };
       }
       return parsed.map((item) => this.handleOne(item));
@@ -331,9 +343,10 @@ export class BridgeHandler {
           // Cap count at the boundary (F-BM-005). Throws ParseError →
           // INVALID_PARAMS for non-integers, negatives, or over-cap values.
           const count = validateCount(p.count, 1);
+          const budget = { evaluations: 0, max: MAX_TOTAL_TABLE_EVALUATIONS };
           const results = [];
           for (let i = 0; i < count; i++) {
-            results.push(...rollGameTable(collection, p.table, context, this.rng));
+            results.push(...rollGameTable(collection, p.table, context, this.rng, 0, budget));
           }
           return ok(id, results);
         }
@@ -531,7 +544,9 @@ function validateCollection(c: unknown): GameTableCollection {
       throw new ParseError("each table requires an \"entries\" array", 0);
     }
   }
-  return c as GameTableCollection;
+  const typed = c as GameTableCollection;
+  assertCollectionBounds(typed);
+  return typed;
 }
 
 function ok(id: number | string | null, result: unknown): JsonRpcResponse {

@@ -126,6 +126,63 @@ export function runStdio(logger: Logger = stderrLogger, verbose?: boolean): void
 
 // ─── HTTP transport ──────────────────────────────────────────────────────────
 
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
+
+function normalizeHostName(rawHost: string): { hostname: string; port: string } | null {
+  try {
+    const parsed = new URL(`http://${rawHost}`);
+    return { hostname: parsed.hostname.toLowerCase(), port: parsed.port };
+  } catch {
+    return null;
+  }
+}
+
+function isAllowedHostHeader(hostHeader: string | undefined, boundHost: string, boundPort: number | null): boolean {
+  if (!hostHeader) return false;
+  const parsed = normalizeHostName(hostHeader.trim());
+  if (!parsed) return false;
+  if (boundPort !== null && parsed.port !== "" && Number(parsed.port) !== boundPort) {
+    return false;
+  }
+  const normalizedBound = boundHost.toLowerCase();
+  if (LOOPBACK_HOSTS.has(normalizedBound)) {
+    return LOOPBACK_HOSTS.has(parsed.hostname);
+  }
+  if (normalizedBound === "0.0.0.0" || normalizedBound === "::") {
+    return true;
+  }
+  return parsed.hostname === normalizedBound || LOOPBACK_HOSTS.has(parsed.hostname);
+}
+
+function isAllowedOriginHeader(originHeader: string | undefined, boundHost: string, boundPort: number | null): boolean {
+  if (originHeader === undefined) return true;
+  const trimmed = originHeader.trim();
+  if (trimmed === "" || trimmed.toLowerCase() === "null") return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+  if (boundPort !== null) {
+    const originPort = parsed.port ? Number(parsed.port) : parsed.protocol === "https:" ? 443 : 80;
+    if (originPort !== boundPort) return false;
+  }
+  const originHost = parsed.hostname.toLowerCase();
+  const normalizedBound = boundHost.toLowerCase();
+  if (LOOPBACK_HOSTS.has(normalizedBound)) {
+    return LOOPBACK_HOSTS.has(originHost);
+  }
+  return originHost === normalizedBound || LOOPBACK_HOSTS.has(originHost);
+}
+
+function isJsonContentType(contentType: string | undefined): boolean {
+  if (!contentType) return false;
+  const mediaType = contentType.split(";")[0]?.trim().toLowerCase();
+  return mediaType === "application/json" || mediaType === "application/json-rpc";
+}
+
 export function runHttp(port: number, host: string, logger: Logger = stderrLogger, verbose?: boolean): Server {
   const handler = new BridgeHandler(logger);
   const debug = isDebugEnabled(verbose);
@@ -133,6 +190,46 @@ export function runHttp(port: number, host: string, logger: Logger = stderrLogge
     if (req.method !== "POST" || req.url !== "/rpc") {
       res.writeHead(404, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: "POST /rpc only" }));
+      return;
+    }
+
+    // Anti-CSRF & anti-DNS-rebinding guards: validate Host, Sec-Fetch-Site,
+    // Origin, and Content-Type before reading or executing JSON-RPC payloads.
+    const addr = server.address();
+    const boundPort = addr && typeof addr === "object" ? addr.port : port > 0 ? port : null;
+
+    if (!isAllowedHostHeader(req.headers.host, host, boundPort)) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "Forbidden: invalid Host header" }));
+      return;
+    }
+
+    const secFetchSite = req.headers["sec-fetch-site"];
+    if (
+      typeof secFetchSite === "string" &&
+      secFetchSite !== "none" &&
+      secFetchSite !== "same-origin"
+    ) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "Forbidden: cross-site request rejected" }));
+      return;
+    }
+
+    const originHeader = Array.isArray(req.headers.origin)
+      ? req.headers.origin[0]
+      : req.headers.origin;
+    if (!isAllowedOriginHeader(originHeader, host, boundPort)) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "Forbidden: cross-origin request rejected" }));
+      return;
+    }
+
+    const contentType = Array.isArray(req.headers["content-type"])
+      ? req.headers["content-type"][0]
+      : req.headers["content-type"];
+    if (!isJsonContentType(contentType)) {
+      res.writeHead(415, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "Unsupported Media Type: Content-Type must be application/json" }));
       return;
     }
 

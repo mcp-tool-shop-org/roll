@@ -1,5 +1,49 @@
 import type { GameTableCollection } from "./schema.js";
-import { parse } from "../parser/parser.js";
+import { parse, ParseError } from "../parser/parser.js";
+
+/** Hard structural limits for untrusted table collections across bridge/MCP. */
+export const MAX_COLLECTION_TABLES = 200;
+export const MAX_TABLE_ENTRIES = 5_000;
+export const MAX_COLLECTION_TOTAL_ENTRIES = 10_000;
+export const MAX_ENTRY_CHAIN_LENGTH = 20;
+
+/**
+ * Enforce structural size caps on a validated GameTableCollection so untrusted
+ * bridge/MCP inputs cannot force quadratic table-analysis or chain-fanout DoS.
+ * Throws ParseError (mapped to INVALID_PARAMS / MCP isError at the boundary).
+ */
+export function assertCollectionBounds(collection: GameTableCollection): void {
+  if (collection.tables.length > MAX_COLLECTION_TABLES) {
+    throw new ParseError(
+      `collection.tables length (${collection.tables.length}) exceeds maximum of ${MAX_COLLECTION_TABLES}`,
+      0,
+    );
+  }
+  let totalEntries = 0;
+  for (const table of collection.tables) {
+    if (table.entries.length > MAX_TABLE_ENTRIES) {
+      throw new ParseError(
+        `Table "${table.table}" entry count (${table.entries.length}) exceeds maximum of ${MAX_TABLE_ENTRIES}`,
+        0,
+      );
+    }
+    totalEntries += table.entries.length;
+    if (totalEntries > MAX_COLLECTION_TOTAL_ENTRIES) {
+      throw new ParseError(
+        `Collection total entries (${totalEntries}) exceeds maximum of ${MAX_COLLECTION_TOTAL_ENTRIES}`,
+        0,
+      );
+    }
+    for (const entry of table.entries) {
+      if (Array.isArray(entry.chain) && entry.chain.length > MAX_ENTRY_CHAIN_LENGTH) {
+        throw new ParseError(
+          `Entry "${entry.name ?? ""}" chain length (${entry.chain.length}) exceeds maximum of ${MAX_ENTRY_CHAIN_LENGTH}`,
+          0,
+        );
+      }
+    }
+  }
+}
 
 /** Validate a game table collection. Returns error strings or empty array. */
 export function validateGameTables(collection: GameTableCollection): string[] {

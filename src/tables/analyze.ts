@@ -7,8 +7,13 @@ import type {
 import type { Distribution } from "../analyze/distribution.js";
 import { filterEligibleEntries } from "./conditions.js";
 import { weightScale } from "./engine.js";
+import { assertCollectionBounds } from "./validate.js";
 import { computeDistribution } from "../analyze/distribution.js";
-import { parse } from "../parser/parser.js";
+import { parse, ParseError } from "../parser/parser.js";
+
+/** Hard cap on total expanded entries returned by a single table analysis
+ *  (prevents quadratic parent × child fanout memory/CPU exhaustion). */
+export const MAX_ANALYSIS_ENTRIES = 5_000;
 
 // ─── Result shapes ────────────────────────────────────────────────────────────
 
@@ -117,7 +122,8 @@ export function analyzeTable(
   context: TableContext = {},
   collection?: GameTableCollection,
 ): TableAnalysis {
-  return analyzeTableInner(table, context, collection, 0, new Set([table.table]));
+  if (collection) assertCollectionBounds(collection);
+  return analyzeTableInner(table, context, collection, 0, new Set([table.table]), new Map());
 }
 
 /**
@@ -130,11 +136,12 @@ export function analyzeCollection(
   tableName: string,
   context: TableContext = {},
 ): TableAnalysis {
+  assertCollectionBounds(collection);
   const table = collection.tables.find((t) => t.table === tableName);
   if (!table) {
     throw new Error(`Table not found: ${tableName}`);
   }
-  return analyzeTableInner(table, context, collection, 0, new Set([tableName]));
+  return analyzeTableInner(table, context, collection, 0, new Set([tableName]), new Map());
 }
 
 function analyzeTableInner(
@@ -143,6 +150,7 @@ function analyzeTableInner(
   collection: GameTableCollection | undefined,
   depth: number,
   visited: Set<string>,
+  memo: Map<string, TableAnalysis>,
 ): TableAnalysis {
   const eligible = filterEligibleEntries(table.entries, context);
   const eligibleSet = new Set(eligible);
@@ -165,12 +173,14 @@ function analyzeTableInner(
   // Selection probabilities from the SAME integer weights weightedSelect rolls.
   const weights = scaledWeights(eligible);
   const totalWeight = weights.reduce((s, w) => s + w, 0);
+  const seenChildExcluded = new Set<string>();
 
   for (let i = 0; i < eligible.length; i++) {
     const entry = eligible[i]!;
     const probability = totalWeight > 0 ? weights[i]! / totalWeight : 0;
 
-    // Nested table ref: expand one level deep when we can resolve it.
+    // Nested table ref: expand one level deep when we can resolve it, memoizing
+    // child table analysis so repeated references do not re-analyze quadratically.
     if (
       entry.table &&
       collection &&
@@ -179,25 +189,47 @@ function analyzeTableInner(
     ) {
       const child = collection.tables.find((t) => t.table === entry.table);
       if (child) {
-        const childVisited = new Set(visited);
-        childVisited.add(entry.table);
-        const childAnalysis = analyzeTableInner(
-          child,
-          context,
-          collection,
-          depth + 1,
-          childVisited,
-        );
+        const memoKey = `${depth + 1}:${entry.table}`;
+        let childAnalysis = memo.get(memoKey);
+        if (!childAnalysis) {
+          const childVisited = new Set(visited);
+          childVisited.add(entry.table);
+          childAnalysis = analyzeTableInner(
+            child,
+            context,
+            collection,
+            depth + 1,
+            childVisited,
+            memo,
+          );
+          memo.set(memoKey, childAnalysis);
+        }
+        if (entries.length + childAnalysis.entries.length > MAX_ANALYSIS_ENTRIES) {
+          throw new ParseError(
+            `Table analysis exceeds maximum of ${MAX_ANALYSIS_ENTRIES} expanded entries`,
+            0,
+          );
+        }
         for (const childEntry of childAnalysis.entries) {
           entries.push({
             ...childEntry,
             probability: probability * childEntry.probability,
           });
         }
-        // Child's excluded entries surface too, attributed by their own reason.
-        excluded.push(...childAnalysis.excluded);
+        // Surface child excluded entries once per referenced child table.
+        if (!seenChildExcluded.has(entry.table)) {
+          seenChildExcluded.add(entry.table);
+          excluded.push(...childAnalysis.excluded);
+        }
         continue;
       }
+    }
+
+    if (entries.length + 1 > MAX_ANALYSIS_ENTRIES) {
+      throw new ParseError(
+        `Table analysis exceeds maximum of ${MAX_ANALYSIS_ENTRIES} expanded entries`,
+        0,
+      );
     }
 
     const analyzed: AnalyzedEntry = { entry, probability };

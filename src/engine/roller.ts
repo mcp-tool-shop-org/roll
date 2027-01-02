@@ -153,8 +153,23 @@ function rollDiceGroup(node: DiceNode, rng: RngFn): DiceGroupResult {
   };
 }
 
+/** Hard cap on total RNG draws across all dice groups in a single `evaluate`
+ *  call. Prevents stacked rerolls, explosions, or repeated dice groups inside
+ *  one expression from blocking the event loop on synchronous RNG draws. */
+export const MAX_EXPRESSION_DRAWS = 50_000;
+
 export function evaluate(ast: ASTNode, rng: RngFn = cryptoRng): RollResult {
   const groups: DiceGroupResult[] = [];
+  let totalDraws = 0;
+  const budgetedRng: RngFn = (min, max) => {
+    if (++totalDraws > MAX_EXPRESSION_DRAWS) {
+      throw new ParseError(
+        `Expression RNG draw limit of ${MAX_EXPRESSION_DRAWS} exceeded`,
+        0,
+      );
+    }
+    return rng(min, max);
+  };
 
   function walk(node: ASTNode): number {
     switch (node.type) {
@@ -162,7 +177,7 @@ export function evaluate(ast: ASTNode, rng: RngFn = cryptoRng): RollResult {
         return checkedFinite(node.value);
 
       case "dice": {
-        const group = rollDiceGroup(node, rng);
+        const group = rollDiceGroup(node, budgetedRng);
         groups.push(group);
         return group.total;
       }

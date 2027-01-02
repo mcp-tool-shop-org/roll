@@ -7,11 +7,23 @@ import type {
 } from "./schema.js";
 import type { LootTable } from "../loot/table.js";
 import { filterEligibleEntries } from "./conditions.js";
-import { parse } from "../parser/parser.js";
+import { parse, ParseError } from "../parser/parser.js";
 import { evaluate } from "../engine/roller.js";
 import { cryptoRng, type RngFn } from "../engine/random.js";
 
 const MAX_DEPTH = 10;
+/** Hard cap on total recursive table evaluations (nested refs + chain fanout)
+ *  triggered by a single `rollGameTable` call. */
+export const MAX_TABLE_EVALUATIONS = 256;
+/** Hard cap on aggregate table evaluations across a multi-roll batch (`count`). */
+export const MAX_TOTAL_TABLE_EVALUATIONS = 2_000;
+/** Maximum chain targets evaluated on a single table entry. */
+export const MAX_CHAIN_LENGTH = 20;
+
+export interface TableRollBudget {
+  evaluations: number;
+  max: number;
+}
 
 // ─── Core engine ─────────────────────────────────────────────────────────────
 
@@ -22,9 +34,17 @@ export function rollGameTable(
   context: TableContext = {},
   rng: RngFn = cryptoRng,
   depth = 0,
+  budget: TableRollBudget = { evaluations: 0, max: MAX_TABLE_EVALUATIONS },
 ): TableResult[] {
   if (depth > MAX_DEPTH) {
     throw new Error("Table recursion depth exceeded (circular reference?)");
+  }
+  budget.evaluations++;
+  if (budget.evaluations > budget.max) {
+    throw new ParseError(
+      `Table evaluation limit of ${budget.max} exceeded (excessive chain fanout)`,
+      0,
+    );
   }
 
   const table = collection.tables.find((t) => t.table === tableName);
@@ -43,7 +63,7 @@ export function rollGameTable(
 
   // Handle nested table reference
   if (selected.table) {
-    return rollGameTable(collection, selected.table, context, rng, depth + 1);
+    return rollGameTable(collection, selected.table, context, rng, depth + 1, budget);
   }
 
   // Resolve the entry
@@ -51,9 +71,15 @@ export function rollGameTable(
 
   // Handle chain: roll on additional tables
   if (selected.chain && selected.chain.length > 0) {
+    if (selected.chain.length > MAX_CHAIN_LENGTH) {
+      throw new ParseError(
+        `Table entry chain length (${selected.chain.length}) exceeds maximum of ${MAX_CHAIN_LENGTH}`,
+        0,
+      );
+    }
     result.chainResults = [];
     for (const chainTable of selected.chain) {
-      const chainResult = rollGameTable(collection, chainTable, context, rng, depth + 1);
+      const chainResult = rollGameTable(collection, chainTable, context, rng, depth + 1, budget);
       result.chainResults.push(...chainResult);
     }
   }
@@ -77,12 +103,16 @@ export function rollMultiple(
   const results: TableResult[] = [];
   const seen = new Set<string>();
 
-  // Fast path: duplicates allowed — just roll `count` times.
+  // Fast path: duplicates allowed — just roll `count` times with a shared budget.
+  const budget: TableRollBudget = {
+    evaluations: 0,
+    max: Math.max(MAX_TOTAL_TABLE_EVALUATIONS, count),
+  };
   if (table.allowDuplicates) {
     for (let i = 0; i < count; i++) {
       // rollGameTable always returns a non-empty array (it throws on no eligible
       // entries and otherwise returns [result]), so [0] is always defined.
-      results.push(rollGameTable(collection, tableName, context, rng)[0]!);
+      results.push(rollGameTable(collection, tableName, context, rng, 0, budget)[0]!);
     }
     return results;
   }
@@ -113,7 +143,7 @@ export function rollMultiple(
     attempts++;
     // rollGameTable always returns a non-empty array (see above), so [0] is
     // always defined.
-    const entry = rollGameTable(collection, tableName, context, rng)[0]!;
+    const entry = rollGameTable(collection, tableName, context, rng, 0, budget)[0]!;
     if (seen.has(entry.entry)) continue;
     results.push(entry);
     seen.add(entry.entry);
