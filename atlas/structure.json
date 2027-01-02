@@ -1362,7 +1362,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "2fac2c8a90149f62bcba5bb005359ae17aeb42e6c63be1183d8ed1fa1131c88a",
+          "hash": "ba88ba2062e6857cdcf340c9d46e3475803bc79eefa3df2f562936d3b11570c6",
           "path": "CHANGELOG.md"
         },
         {
@@ -1430,11 +1430,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "109d9b4e98a9fef320d4e65b2bc94b30b0770d2163d9ffcd29b874e7bd5b1b16",
+          "hash": "5f97551b9c6ca4166e3cc9c2c2b24359a2a476b33a5e59454196725b46a692f2",
           "path": "package-lock.json"
         },
         {
-          "hash": "be3ce9f427f8da8961b499011b7adfead32dd713ab89e6dbb81a966355c506e7",
+          "hash": "6792a6ecd46a994b01f8a50c98b6dc05a9e781db24006cbaf38f0faca99271b0",
           "path": "package.json"
         },
         {
@@ -1489,7 +1489,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "4b2c4331eeb001e42faa45c4fa6d6ff639778144a90171bff07d1f98516e3add",
+          "hash": "93ca2e1c41a25bc32220febf0add2755d75d9f34d455ff3907ad30019bba507f",
           "importNames": [
             {
               "form": "import",
@@ -1545,11 +1545,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "affec058aafe13daf9b1559fed20e3ee06077b526b7673c94cabad953308ce42",
+          "hash": "3f10a08c3942df7f606608de0cd50181bc18e54713f2733cb11a0a0c7181b59c",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "1faf257d9d77c2e2d3d88352277ff11e9122dbe24c2796841f3a677972312d96",
+          "hash": "11af2ddd1c79922d0671543d6137e5d1868f5b05ad095412d225ceb6f8a3d131",
           "path": "site/package.json"
         },
         {
@@ -1563,7 +1563,7 @@
               "line": 14
             }
           ],
-          "hash": "a50862e9b7af9dcf871ddc4cc91716652889bbc8f2db58a5ede06c27ce4aba23",
+          "hash": "36774a0ff38868685e8e0f91bdd3ea9ace4be2989a6d88d8e9aead3f97af3bed",
           "importsFiles": [
             "site/src/lib/dice-lab-core.mjs"
           ],
@@ -1808,11 +1808,11 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "92de9174cc310af2fb942d7adddd7eb7a6a60f9e77ff2a723816b48ebeb6a57e",
+          "hash": "c6e2ebabc83a6b204c56e0d8f4856096b2511a91f4a261ecf2bd1416c96352d1",
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "7fe500e4c764858693819eece92ebb8e770299fcf17f43a2174b776c9273c28c",
+          "hash": "8903ff5747304b2d54c9d1c8006d66979847d05a39ef2fd878121502519bb48e",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -1862,8 +1862,11 @@
           "exports": [
             "classifyModifier",
             "compareDistributions",
+            "compareDistributionsSummary",
             "computeDistribution",
             "computeDistributionWithMethod",
+            "convolve",
+            "convolveN",
             "negateDistribution"
           ],
           "failurePaths": [
@@ -1878,82 +1881,117 @@
               "line": 299
             },
             {
-              "in": "convolve",
+              "in": "convolveDense",
               "kind": "throw",
-              "line": 389
+              "line": 450
+            },
+            {
+              "in": "convolveDense",
+              "kind": "throw",
+              "line": 454
+            },
+            {
+              "in": "squareDense",
+              "kind": "throw",
+              "line": 477
+            },
+            {
+              "in": "squareDense",
+              "kind": "throw",
+              "line": 481
             },
             {
               "in": "convolve",
               "kind": "throw",
-              "line": 393
+              "line": 571
+            },
+            {
+              "in": "convolve",
+              "kind": "throw",
+              "line": 575
+            },
+            {
+              "in": "convolveN",
+              "kind": "throw",
+              "line": 618
+            },
+            {
+              "in": "convolveN",
+              "kind": "throw",
+              "line": 639
+            },
+            {
+              "in": "convolveN",
+              "kind": "throw",
+              "line": 652
             },
             {
               "in": "singleExploding",
               "kind": "throw",
-              "line": 558
+              "line": 944
             },
             {
               "in": "divideDistribution",
               "kind": "throw",
-              "line": 660
+              "line": 1046
             },
             {
               "in": "divideDistributions",
               "kind": "throw",
-              "line": 675
+              "line": 1061
             },
             {
               "in": "divideDistributions",
               "kind": "throw",
-              "line": 678
+              "line": 1064
             },
             {
               "in": "computeDistributionWithMethod",
               "kind": "throw",
-              "line": 744
+              "line": 1130
             },
             {
               "in": "computeDistributionWithMethod",
               "kind": "catch",
-              "line": 758
+              "line": 1144
             },
             {
               "in": "computeDistributionWithMethod",
               "kind": "throw",
-              "line": 762
+              "line": 1148
             },
             {
               "in": "tryExact",
               "kind": "catch",
-              "line": 854
+              "line": 1240
             },
             {
               "in": "tryExact",
               "kind": "throw",
-              "line": 859
+              "line": 1245
             },
             {
               "in": "tryExact",
               "kind": "throw",
-              "line": 864
+              "line": 1250
             },
             {
               "in": "tryExact",
               "kind": "catch",
-              "line": 872
+              "line": 1258
             },
             {
               "in": "tryExact",
               "kind": "throw",
-              "line": 877
+              "line": 1263
             },
             {
               "in": "tryExact",
               "kind": "throw",
-              "line": 882
+              "line": 1268
             }
           ],
-          "hash": "27a9e64b56b75c9fc0f71f17a6d862633b76607d73b473308d2fbb11fcafb552",
+          "hash": "2c9e33dc374875c1feca2b6c1353870bb9808f1d5d72a03e9e3d39242cc3c1c4",
           "importsFiles": [
             "src/analyze/montecarlo.ts",
             "src/engine/pipeline.ts",
@@ -2043,13 +2081,11 @@
             {
               "calls": [
                 {
-                  "branch": "depth === node.count",
-                  "line": 465,
+                  "line": 755,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
-                  },
-                  "via": "enumerate"
+                  }
                 }
               ],
               "exported": false,
@@ -2060,14 +2096,14 @@
             {
               "calls": [
                 {
-                  "line": 532,
+                  "line": 918,
                   "name": "countMatchingFaces",
                   "target": {
                     "file": "src/engine/pipeline.ts"
                   }
                 },
                 {
-                  "line": 575,
+                  "line": 961,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2083,7 +2119,7 @@
             {
               "calls": [
                 {
-                  "line": 621,
+                  "line": 1007,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2132,16 +2168,16 @@
                 },
                 {
                   "branch": "hasKeepDrop",
-                  "line": 465,
+                  "line": 755,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
                   },
-                  "via": "enumerate"
+                  "via": "enumerateKeepDrop"
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 532,
+                  "line": 918,
                   "name": "countMatchingFaces",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2150,7 +2186,7 @@
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 575,
+                  "line": 961,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2159,7 +2195,7 @@
                 },
                 {
                   "branch": "isSuccessCount",
-                  "line": 621,
+                  "line": 1007,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2167,7 +2203,7 @@
                   "via": "successCountDistribution"
                 },
                 {
-                  "line": 777,
+                  "line": 1163,
                   "name": "monteCarloDistribution",
                   "target": {
                     "file": "src/analyze/montecarlo.ts"
@@ -2175,7 +2211,7 @@
                   "via": "computeDistributionWithMethod"
                 },
                 {
-                  "line": 777,
+                  "line": 1163,
                   "name": "DEFAULT_MONTE_CARLO_SAMPLES",
                   "passed": true,
                   "target": {
@@ -2226,16 +2262,16 @@
                 },
                 {
                   "branch": "hasKeepDrop",
-                  "line": 465,
+                  "line": 755,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
                   },
-                  "via": "enumerate"
+                  "via": "enumerateKeepDrop"
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 532,
+                  "line": 918,
                   "name": "countMatchingFaces",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2244,7 +2280,7 @@
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 575,
+                  "line": 961,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2253,7 +2289,7 @@
                 },
                 {
                   "branch": "isSuccessCount",
-                  "line": 621,
+                  "line": 1007,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2261,14 +2297,14 @@
                   "via": "successCountDistribution"
                 },
                 {
-                  "line": 777,
+                  "line": 1163,
                   "name": "monteCarloDistribution",
                   "target": {
                     "file": "src/analyze/montecarlo.ts"
                   }
                 },
                 {
-                  "line": 777,
+                  "line": 1163,
                   "name": "DEFAULT_MONTE_CARLO_SAMPLES",
                   "passed": true,
                   "target": {
@@ -2310,16 +2346,16 @@
                 },
                 {
                   "branch": "hasKeepDrop",
-                  "line": 465,
+                  "line": 755,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
                   },
-                  "via": "enumerate"
+                  "via": "enumerateKeepDrop"
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 532,
+                  "line": 918,
                   "name": "countMatchingFaces",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2328,7 +2364,7 @@
                 },
                 {
                   "branch": "hasExplosion",
-                  "line": 575,
+                  "line": 961,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2337,7 +2373,7 @@
                 },
                 {
                   "branch": "isSuccessCount",
-                  "line": 621,
+                  "line": 1007,
                   "name": "matchesCompare",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -2358,17 +2394,32 @@
           ],
           "failurePaths": [
             {
-              "in": "monteCarloDistribution",
+              "in": "checkedFinite",
               "kind": "throw",
-              "line": 34
+              "line": 27
+            },
+            {
+              "in": "evalCompiledTotal",
+              "kind": "throw",
+              "line": 83
             },
             {
               "in": "monteCarloDistribution",
               "kind": "throw",
-              "line": 57
+              "line": 109
+            },
+            {
+              "in": "budgetedRng",
+              "kind": "throw",
+              "line": 126
+            },
+            {
+              "in": "monteCarloDistribution",
+              "kind": "throw",
+              "line": 141
             }
           ],
-          "hash": "92c0f406c474bc6c717010962d5f225b3819b71e6b2455ba6201d7341ff213eb",
+          "hash": "ba239fc5bb53daaaae67dea6f222b0275e1517b192ef579e24970757b0207054",
           "importOrder": [
             "src/parser/ast.ts",
             "src/parser/parser.ts",
@@ -2529,35 +2580,35 @@
             {
               "in": "handleLoot",
               "kind": "catch",
-              "line": 781
+              "line": 780
             },
             {
               "in": "handleLoot",
               "kind": "throw",
-              "line": 787
+              "line": 786
             },
             {
               "in": "handleLoot",
               "kind": "catch",
-              "line": 793
+              "line": 792
             },
             {
               "in": "handleLoot",
               "kind": "throw",
-              "line": 795
+              "line": 794
             },
             {
               "in": "handleLoot",
               "kind": "throw",
-              "line": 809
+              "line": 808
             },
             {
               "in": "handleLoot",
               "kind": "throw",
-              "line": 817
+              "line": 816
             }
           ],
-          "hash": "db08d9d99ae88083aec994d9666631f67ec42584a117cec68290ad4ef3b16728",
+          "hash": "5be6ef7a7705ef0526bb3086bdd3d2366baad1e78b83d7c649084582ce542bae",
           "importsFiles": [
             "src/analyze/distribution.ts",
             "src/analyze/stats.ts",
@@ -2831,7 +2882,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 783,
+                  "line": 782,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
@@ -2840,7 +2891,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 783,
+                  "line": 782,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -2849,14 +2900,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 783,
+                  "line": 782,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 785,
+                  "line": 784,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
@@ -2865,7 +2916,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 785,
+                  "line": 784,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -2874,14 +2925,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 785,
+                  "line": 784,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 794,
+                  "line": 793,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
@@ -2890,7 +2941,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 794,
+                  "line": 793,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -2899,14 +2950,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 794,
+                  "line": 793,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 808,
+                  "line": 807,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -2915,7 +2966,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 808,
+                  "line": 807,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
@@ -2931,7 +2982,7 @@
                       }
                     }
                   ],
-                  "line": 812,
+                  "line": 811,
                   "name": "validateLootTables",
                   "target": {
                     "file": "src/loot/table.ts"
@@ -2940,7 +2991,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 814,
+                  "line": 813,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -2949,14 +3000,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 814,
+                  "line": 813,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 816,
+                  "line": 815,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
@@ -2965,7 +3016,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 816,
+                  "line": 815,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -2974,7 +3025,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 816,
+                  "line": 815,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
@@ -3011,7 +3062,7 @@
                       }
                     }
                   ],
-                  "line": 820,
+                  "line": 819,
                   "name": "rollLootTable",
                   "target": {
                     "file": "src/loot/table.ts"
@@ -3020,14 +3071,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 823,
+                  "line": 822,
                   "name": "out",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 832,
+                  "line": 831,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
@@ -3036,7 +3087,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 832,
+                  "line": 831,
                   "name": "boldYellow",
                   "target": {
                     "file": "src/display/color.ts"
@@ -3073,7 +3124,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 783,
+                  "line": 782,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
@@ -3082,7 +3133,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 783,
+                  "line": 782,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -3091,14 +3142,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 783,
+                  "line": 782,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 785,
+                  "line": 784,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
@@ -3107,7 +3158,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 785,
+                  "line": 784,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -3116,14 +3167,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 785,
+                  "line": 784,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 794,
+                  "line": 793,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
@@ -3132,7 +3183,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 794,
+                  "line": 793,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -3141,14 +3192,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 794,
+                  "line": 793,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 808,
+                  "line": 807,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -3157,14 +3208,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 808,
+                  "line": 807,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 812,
+                  "line": 811,
                   "name": "validateLootTables",
                   "target": {
                     "file": "src/loot/table.ts"
@@ -3173,7 +3224,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 814,
+                  "line": 813,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -3182,14 +3233,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 814,
+                  "line": 813,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 816,
+                  "line": 815,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
@@ -3198,7 +3249,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 816,
+                  "line": 815,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -3207,14 +3258,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 816,
+                  "line": 815,
                   "name": "err",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 820,
+                  "line": 819,
                   "name": "rollLootTable",
                   "target": {
                     "file": "src/loot/table.ts"
@@ -3223,14 +3274,14 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 823,
+                  "line": 822,
                   "name": "out",
                   "target": null,
                   "via": "handleLoot"
                 },
                 {
                   "branch": "values.loot",
-                  "line": 832,
+                  "line": 831,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
@@ -3239,7 +3290,7 @@
                 },
                 {
                   "branch": "values.loot",
-                  "line": 832,
+                  "line": 831,
                   "name": "boldYellow",
                   "target": {
                     "file": "src/display/color.ts"
@@ -3533,17 +3584,29 @@
                   }
                 },
                 {
-                  "line": 609,
-                  "name": "compareDistributions",
+                  "line": 608,
+                  "name": "compareDistributionsSummary",
                   "target": {
                     "file": "src/analyze/distribution.ts"
                   }
                 },
                 {
                   "branch": "json",
-                  "line": 613,
+                  "line": 612,
                   "name": "out",
                   "target": null
+                },
+                {
+                  "line": 631,
+                  "name": "out",
+                  "target": null
+                },
+                {
+                  "line": 632,
+                  "name": "formatComparison",
+                  "target": {
+                    "file": "src/display/format.ts"
+                  }
                 },
                 {
                   "line": 632,
@@ -3551,88 +3614,76 @@
                   "target": null
                 },
                 {
-                  "line": 633,
-                  "name": "formatComparison",
-                  "target": {
-                    "file": "src/display/format.ts"
-                  }
-                },
-                {
-                  "line": 633,
-                  "name": "out",
-                  "target": null
-                },
-                {
-                  "line": 635,
+                  "line": 634,
                   "name": "formatVersus",
                   "target": {
                     "file": "src/display/format.ts"
                   }
                 },
                 {
-                  "line": 635,
+                  "line": 634,
                   "name": "out",
                   "target": null
                 },
                 {
-                  "line": 639,
+                  "line": 638,
                   "name": "cyan",
                   "target": {
                     "file": "src/display/color.ts"
                   }
                 },
                 {
-                  "line": 639,
+                  "line": 638,
                   "name": "bold",
                   "target": {
                     "file": "src/display/color.ts"
                   }
                 },
                 {
-                  "line": 639,
+                  "line": 638,
                   "name": "out",
                   "target": null
                 },
                 {
-                  "line": 640,
+                  "line": 639,
                   "name": "renderHistogram",
                   "target": {
                     "file": "src/display/histogram.ts"
                   }
                 },
                 {
-                  "line": 640,
+                  "line": 639,
                   "name": "out",
                   "target": null
                 },
                 {
-                  "line": 642,
+                  "line": 641,
                   "name": "cyan",
                   "target": {
                     "file": "src/display/color.ts"
                   }
                 },
                 {
-                  "line": 642,
+                  "line": 641,
                   "name": "bold",
                   "target": {
                     "file": "src/display/color.ts"
                   }
                 },
                 {
-                  "line": 642,
+                  "line": 641,
                   "name": "out",
                   "target": null
                 },
                 {
-                  "line": 643,
+                  "line": 642,
                   "name": "renderHistogram",
                   "target": {
                     "file": "src/display/histogram.ts"
                   }
                 },
                 {
-                  "line": 643,
+                  "line": 642,
                   "name": "out",
                   "target": null
                 }
@@ -3645,35 +3696,35 @@
             {
               "calls": [
                 {
-                  "line": 661,
+                  "line": 660,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 662,
+                  "line": 661,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
                   }
                 },
                 {
-                  "line": 669,
+                  "line": 668,
                   "name": "probabilityAtMost",
                   "target": {
                     "file": "src/analyze/stats.ts"
                   }
                 },
                 {
-                  "line": 674,
+                  "line": 673,
                   "name": "probabilityExactly",
                   "target": {
                     "file": "src/analyze/stats.ts"
                   }
                 },
                 {
-                  "line": 680,
+                  "line": 679,
                   "name": "probabilityInRange",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -3681,9 +3732,21 @@
                 },
                 {
                   "branch": "json",
-                  "line": 687,
+                  "line": 686,
                   "name": "out",
                   "target": null
+                },
+                {
+                  "line": 703,
+                  "name": "out",
+                  "target": null
+                },
+                {
+                  "line": 704,
+                  "name": "formatProbabilityQuery",
+                  "target": {
+                    "file": "src/display/format.ts"
+                  }
                 },
                 {
                   "line": 704,
@@ -3692,25 +3755,13 @@
                 },
                 {
                   "line": 705,
-                  "name": "formatProbabilityQuery",
-                  "target": {
-                    "file": "src/display/format.ts"
-                  }
-                },
-                {
-                  "line": 705,
-                  "name": "out",
-                  "target": null
-                },
-                {
-                  "line": 706,
                   "name": "formatMethodNote",
                   "target": {
                     "file": "src/display/format.ts"
                   }
                 },
                 {
-                  "line": 706,
+                  "line": 705,
                   "name": "out",
                   "target": null
                 }
@@ -3723,21 +3774,21 @@
             {
               "calls": [
                 {
-                  "line": 715,
+                  "line": 714,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 716,
+                  "line": 715,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
                   }
                 },
                 {
-                  "line": 717,
+                  "line": 716,
                   "name": "targetForProbability",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -3745,9 +3796,21 @@
                 },
                 {
                   "branch": "json",
-                  "line": 720,
+                  "line": 719,
                   "name": "out",
                   "target": null
+                },
+                {
+                  "line": 736,
+                  "name": "out",
+                  "target": null
+                },
+                {
+                  "line": 737,
+                  "name": "formatTargetFor",
+                  "target": {
+                    "file": "src/display/format.ts"
+                  }
                 },
                 {
                   "line": 737,
@@ -3756,25 +3819,13 @@
                 },
                 {
                   "line": 738,
-                  "name": "formatTargetFor",
-                  "target": {
-                    "file": "src/display/format.ts"
-                  }
-                },
-                {
-                  "line": 738,
-                  "name": "out",
-                  "target": null
-                },
-                {
-                  "line": 739,
                   "name": "formatMethodNote",
                   "target": {
                     "file": "src/display/format.ts"
                   }
                 },
                 {
-                  "line": 739,
+                  "line": 738,
                   "name": "out",
                   "target": null
                 }
@@ -3787,21 +3838,21 @@
             {
               "calls": [
                 {
-                  "line": 748,
+                  "line": 747,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 749,
+                  "line": 748,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
                   }
                 },
                 {
-                  "line": 750,
+                  "line": 749,
                   "name": "targetForProbability",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -3809,9 +3860,21 @@
                 },
                 {
                   "branch": "json",
-                  "line": 753,
+                  "line": 752,
                   "name": "out",
                   "target": null
+                },
+                {
+                  "line": 770,
+                  "name": "out",
+                  "target": null
+                },
+                {
+                  "line": 771,
+                  "name": "formatTargetForAtMost",
+                  "target": {
+                    "file": "src/display/format.ts"
+                  }
                 },
                 {
                   "line": 771,
@@ -3820,25 +3883,13 @@
                 },
                 {
                   "line": 772,
-                  "name": "formatTargetForAtMost",
-                  "target": {
-                    "file": "src/display/format.ts"
-                  }
-                },
-                {
-                  "line": 772,
-                  "name": "out",
-                  "target": null
-                },
-                {
-                  "line": 773,
                   "name": "formatMethodNote",
                   "target": {
                     "file": "src/display/format.ts"
                   }
                 },
                 {
-                  "line": 773,
+                  "line": 772,
                   "name": "out",
                   "target": null
                 }
@@ -3851,76 +3902,76 @@
             {
               "calls": [
                 {
-                  "line": 783,
+                  "line": 782,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
                   }
                 },
                 {
-                  "line": 783,
+                  "line": 782,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
                   }
                 },
                 {
-                  "line": 783,
+                  "line": 782,
                   "name": "err",
                   "target": null
                 },
                 {
-                  "line": 785,
+                  "line": 784,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
                   }
                 },
                 {
-                  "line": 785,
+                  "line": 784,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
                   }
                 },
                 {
-                  "line": 785,
+                  "line": 784,
                   "name": "err",
                   "target": null
                 },
                 {
-                  "line": 794,
+                  "line": 793,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
                   }
                 },
                 {
-                  "line": 794,
+                  "line": 793,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
                   }
                 },
                 {
-                  "line": 794,
+                  "line": 793,
                   "name": "err",
                   "target": null
                 },
                 {
-                  "line": 808,
+                  "line": 807,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
                   }
                 },
                 {
-                  "line": 808,
+                  "line": 807,
                   "name": "err",
                   "target": null
                 },
                 {
-                  "line": 812,
+                  "line": 811,
                   "name": "validateLootTables",
                   "target": {
                     "file": "src/loot/table.ts"
@@ -3928,7 +3979,7 @@
                 },
                 {
                   "branch": "errors.length > 0",
-                  "line": 814,
+                  "line": 813,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -3936,13 +3987,13 @@
                 },
                 {
                   "branch": "errors.length > 0",
-                  "line": 814,
+                  "line": 813,
                   "name": "err",
                   "target": null
                 },
                 {
                   "branch": "errors.length > 0",
-                  "line": 816,
+                  "line": 815,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
@@ -3950,7 +4001,7 @@
                 },
                 {
                   "branch": "errors.length > 0",
-                  "line": 816,
+                  "line": 815,
                   "name": "red",
                   "target": {
                     "file": "src/display/color.ts"
@@ -3958,12 +4009,12 @@
                 },
                 {
                   "branch": "errors.length > 0",
-                  "line": 816,
+                  "line": 815,
                   "name": "err",
                   "target": null
                 },
                 {
-                  "line": 820,
+                  "line": 819,
                   "name": "rollLootTable",
                   "target": {
                     "file": "src/loot/table.ts"
@@ -3971,40 +4022,40 @@
                 },
                 {
                   "branch": "json",
-                  "line": 823,
+                  "line": 822,
                   "name": "out",
                   "target": null
                 },
                 {
-                  "line": 832,
+                  "line": 831,
                   "name": "sanitize",
                   "target": {
                     "file": "src/display/box.ts"
                   }
                 },
                 {
-                  "line": 832,
+                  "line": 831,
                   "name": "boldYellow",
                   "target": {
                     "file": "src/display/color.ts"
                   }
                 },
                 {
-                  "line": 833,
+                  "line": 832,
                   "name": "dim",
                   "target": {
                     "file": "src/display/color.ts"
                   }
                 },
                 {
-                  "line": 835,
+                  "line": 834,
                   "name": "green",
                   "target": {
                     "file": "src/display/color.ts"
                   }
                 },
                 {
-                  "line": 835,
+                  "line": 834,
                   "name": "dim",
                   "target": {
                     "file": "src/display/color.ts"
@@ -4031,42 +4082,27 @@
             {
               "in": "handleRaw",
               "kind": "catch",
-              "line": 82
+              "line": 87
             },
             {
               "in": "handle",
               "kind": "catch",
-              "line": 195
+              "line": 210
             },
             {
               "in": "handle",
               "kind": "catch",
-              "line": 363
+              "line": 379
             },
             {
               "in": "validateCount",
               "kind": "throw",
-              "line": 505
+              "line": 516
             },
             {
               "in": "validateCount",
               "kind": "throw",
-              "line": 508
-            },
-            {
-              "in": "validateCollection",
-              "kind": "throw",
-              "line": 517
-            },
-            {
-              "in": "validateCollection",
-              "kind": "throw",
-              "line": 521
-            },
-            {
-              "in": "validateCollection",
-              "kind": "throw",
-              "line": 525
+              "line": 519
             },
             {
               "in": "validateCollection",
@@ -4076,10 +4112,25 @@
             {
               "in": "validateCollection",
               "kind": "throw",
-              "line": 531
+              "line": 532
+            },
+            {
+              "in": "validateCollection",
+              "kind": "throw",
+              "line": 536
+            },
+            {
+              "in": "validateCollection",
+              "kind": "throw",
+              "line": 539
+            },
+            {
+              "in": "validateCollection",
+              "kind": "throw",
+              "line": 542
             }
           ],
-          "hash": "26ce876801253945d1716559022c9167d37018037c6334b7f946b9476e651613",
+          "hash": "5d74e2c9f8ea3860700165ff5bf404de6cd8e13a8b1b8db0ddef0c35ed458698",
           "importsFiles": [
             "src/analyze/distribution.ts",
             "src/analyze/stats.ts",
@@ -4090,15 +4141,16 @@
             "src/parser/parser.ts",
             "src/tables/analyze.ts",
             "src/tables/engine.ts",
-            "src/tables/schema.ts"
+            "src/tables/schema.ts",
+            "src/tables/validate.ts"
           ],
           "path": "src/bridge/handler.ts",
           "sequences": [
             {
               "calls": [
                 {
-                  "line": 437,
-                  "name": "compareDistributions",
+                  "line": 448,
+                  "name": "compareDistributionsSummary",
                   "target": {
                     "file": "src/analyze/distribution.ts"
                   }
@@ -4108,11 +4160,26 @@
               "invokedAtTopLevel": false,
               "isDefaultExport": false,
               "name": "makeVersus"
+            },
+            {
+              "calls": [
+                {
+                  "line": 546,
+                  "name": "assertCollectionBounds",
+                  "target": {
+                    "file": "src/tables/validate.ts"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "validateCollection"
             }
           ]
         },
         {
-          "hash": "8af0c781d06ee5d23b64d0d59a102bb1189089634ad66b49eb6eb4bf2640eb20",
+          "hash": "dfcfed9b59c5ab51f4e2afa98c63201813f811dfbec59a81689d08548c4d0c4f",
           "path": "src/bridge/protocol.ts"
         },
         {
@@ -4144,12 +4211,22 @@
               "line": 110
             },
             {
+              "in": "normalizeHostName",
+              "kind": "catch",
+              "line": 135
+            },
+            {
+              "in": "isAllowedOriginHeader",
+              "kind": "catch",
+              "line": 164
+            },
+            {
               "in": "runHttp",
               "kind": "catch",
-              "line": 172
+              "line": 269
             }
           ],
-          "hash": "fabaaddffda690c7b2cc382481854118daa93e53534f2f7101ff0c70ffd1a64e",
+          "hash": "23869c82a1d4c10b65392dfbe9f58013986e2653396b5d554f2fa43bc45eee7e",
           "importOrder": [
             "src/bridge/handler.ts",
             "src/entry.ts",
@@ -4165,7 +4242,7 @@
             {
               "calls": [
                 {
-                  "line": 242,
+                  "line": 339,
                   "name": "stderrLogger",
                   "passed": true,
                   "target": {
@@ -4251,7 +4328,7 @@
             "formatTargetForAtMost",
             "formatVersus"
           ],
-          "hash": "ebfd124162876d54d111b3d433dd65ee86bab8e23962d1938c7f7ee18c7f2157",
+          "hash": "c2a6c8ba85e11da31a824e5ad768e643cb15e43019160d4c9da627719e33aa10",
           "importsFiles": [
             "src/analyze/distribution.ts",
             "src/analyze/stats.ts",
@@ -5266,12 +5343,14 @@
         },
         {
           "exports": [
+            "compileDiceSampler",
             "countMatchingFaces",
             "estimateAstAnalyzeRolls",
             "estimateDiceNodeRolls",
             "matchesCompare",
             "resolveSides",
             "rollSingleDie",
+            "runCompiledDiceTotal",
             "runPipeline",
             "stageCriticalMark",
             "stageExplode",
@@ -5284,42 +5363,107 @@
           ],
           "failurePaths": [
             {
-              "in": "stageMinMax",
+              "in": "stageReroll",
               "kind": "throw",
-              "line": 374
+              "line": 361
+            },
+            {
+              "in": "stageReroll",
+              "kind": "throw",
+              "line": 380
+            },
+            {
+              "in": "stageReroll",
+              "kind": "throw",
+              "line": 400
             },
             {
               "in": "stageMinMax",
               "kind": "throw",
-              "line": 386
+              "line": 422
+            },
+            {
+              "in": "stageMinMax",
+              "kind": "throw",
+              "line": 434
             },
             {
               "in": "stageExplode",
               "kind": "throw",
-              "line": 449
+              "line": 497
             },
             {
               "in": "stageExplode",
               "kind": "throw",
-              "line": 460
+              "line": 508
             },
             {
               "in": "stageExplode",
               "kind": "throw",
-              "line": 486
+              "line": 534
             },
             {
               "in": "stageExplode",
               "kind": "throw",
-              "line": 509
+              "line": 557
             },
             {
               "in": "stageExplode",
               "kind": "throw",
-              "line": 537
+              "line": 585
+            },
+            {
+              "in": "compileDiceSampler",
+              "kind": "throw",
+              "line": 839
+            },
+            {
+              "in": "compileDiceSampler",
+              "kind": "throw",
+              "line": 848
+            },
+            {
+              "in": "runCompiledDiceTotal",
+              "kind": "throw",
+              "line": 940
+            },
+            {
+              "in": "runCompiledDiceTotal",
+              "kind": "throw",
+              "line": 951
+            },
+            {
+              "in": "runCompiledDiceTotal",
+              "kind": "throw",
+              "line": 966
+            },
+            {
+              "in": "runCompiledDiceTotal",
+              "kind": "throw",
+              "line": 1011
+            },
+            {
+              "in": "runCompiledDiceTotal",
+              "kind": "throw",
+              "line": 1019
+            },
+            {
+              "in": "runCompiledDiceTotal",
+              "kind": "throw",
+              "line": 1036
+            },
+            {
+              "in": "runCompiledDiceTotal",
+              "kind": "throw",
+              "line": 1054
+            },
+            {
+              "in": "runCompiledDiceTotal",
+              "kind": "throw",
+              "line": 1073
             }
           ],
-          "hash": "4f4dcc7d7e092db7806274344d202dde0d300951a1ac516f07439be82458b0eb",
+          "hash": "196f1d8120117b2ba652b137bb5b6b1256cb8fe585a9ae6fbf95d521507657ea",
           "importOrder": [
             "src/parser/ast.ts",
             "src/parser/parser.ts",
@@ -5377,12 +5521,17 @@
               "line": 132
             },
             {
+              "in": "budgetedRng",
+              "kind": "throw",
+              "line": 166
+            },
+            {
               "in": "walk",
               "kind": "throw",
-              "line": 185
+              "line": 200
             }
           ],
-          "hash": "a637c723f9a16ec5c29bbdf61c2b1bda9dcf6bfd30e586f923b89aa574f73d99",
+          "hash": "c72fdf2db041292c2647c9ce7c5bac8913daa6f43af2a320d8294e8e8c8b9960",
           "importsFiles": [
             "src/engine/pipeline.ts",
             "src/engine/random.ts",
@@ -5445,7 +5594,7 @@
             "analyze",
             "roll"
           ],
-          "hash": "8ab33e97254347f569a5e6e05cad447293291912f85efacc47614e065df98f8c",
+          "hash": "20b1a3d6f49282751cfca5e49ba58abb4a6c3ed9070e41f5bf7203c1545bfe71",
           "importsFiles": [
             "src/analyze/distribution.ts",
             "src/analyze/montecarlo.ts",
@@ -5471,14 +5620,14 @@
             {
               "calls": [
                 {
-                  "line": 105,
+                  "line": 107,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 106,
+                  "line": 108,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -5502,7 +5651,7 @@
                       }
                     }
                   ],
-                  "line": 122,
+                  "line": 124,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -5545,16 +5694,16 @@
                     },
                     {
                       "branch": "hasKeepDrop",
-                      "line": 465,
+                      "line": 755,
                       "name": "matchesCompare",
                       "target": {
                         "file": "src/engine/pipeline.ts"
                       },
-                      "via": "enumerate"
+                      "via": "enumerateKeepDrop"
                     },
                     {
                       "branch": "hasExplosion",
-                      "line": 532,
+                      "line": 918,
                       "name": "countMatchingFaces",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -5563,7 +5712,7 @@
                     },
                     {
                       "branch": "hasExplosion",
-                      "line": 575,
+                      "line": 961,
                       "name": "matchesCompare",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -5572,7 +5721,7 @@
                     },
                     {
                       "branch": "isSuccessCount",
-                      "line": 621,
+                      "line": 1007,
                       "name": "matchesCompare",
                       "target": {
                         "file": "src/engine/pipeline.ts"
@@ -5580,14 +5729,14 @@
                       "via": "successCountDistribution"
                     },
                     {
-                      "line": 777,
+                      "line": 1163,
                       "name": "monteCarloDistribution",
                       "target": {
                         "file": "src/analyze/montecarlo.ts"
                       }
                     },
                     {
-                      "line": 777,
+                      "line": 1163,
                       "name": "DEFAULT_MONTE_CARLO_SAMPLES",
                       "passed": true,
                       "target": {
@@ -5595,21 +5744,21 @@
                       }
                     }
                   ],
-                  "line": 123,
+                  "line": 125,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
                   }
                 },
                 {
-                  "line": 124,
+                  "line": 126,
                   "name": "computeStats",
                   "target": {
                     "file": "src/analyze/stats.ts"
                   }
                 },
                 {
-                  "line": 135,
+                  "line": 137,
                   "name": "cumulativeDistribution",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -5730,105 +5879,105 @@
             {
               "in": "requireString",
               "kind": "throw",
-              "line": 79
+              "line": 81
             },
             {
               "in": "optionalCount",
               "kind": "throw",
-              "line": 94
+              "line": 96
             },
             {
               "in": "optionalCount",
               "kind": "throw",
-              "line": 97
+              "line": 99
             },
             {
               "in": "optionalNumber",
               "kind": "throw",
-              "line": 108
+              "line": 110
             },
             {
               "in": "optionalPair",
               "kind": "throw",
-              "line": 130
+              "line": 132
             },
             {
               "in": "requireCollection",
               "kind": "throw",
-              "line": 143
+              "line": 145
             },
             {
               "in": "requireCollection",
               "kind": "throw",
-              "line": 147
+              "line": 149
             },
             {
               "in": "requireCollection",
               "kind": "throw",
-              "line": 151
+              "line": 153
             },
             {
               "in": "requireCollection",
               "kind": "throw",
-              "line": 154
+              "line": 156
             },
             {
               "in": "requireCollection",
               "kind": "throw",
-              "line": 157
+              "line": 159
             },
             {
               "in": "handleToolCall",
               "kind": "throw",
-              "line": 224
+              "line": 228
             },
             {
               "in": "handleToolCall",
               "kind": "throw",
-              "line": 330
+              "line": 335
             },
             {
               "in": "handleToolCall",
               "kind": "throw",
-              "line": 344
+              "line": 349
             },
             {
               "in": "handleToolCall",
               "kind": "throw",
-              "line": 354
+              "line": 359
             },
             {
               "in": "handleRequest",
               "kind": "catch",
-              "line": 431
+              "line": 436
             },
             {
               "in": "dispatch",
               "kind": "catch",
-              "line": 472
+              "line": 477
             },
             {
               "in": "traceRequest",
               "kind": "catch",
-              "line": 544
+              "line": 559
             },
             {
               "in": "traceRequest",
               "kind": "catch",
-              "line": 554
+              "line": 569
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 591
+              "line": 606
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 598
+              "line": 613
             }
           ],
-          "hash": "a11e2aa3357146049239c7a35159827c20f9333bf2139d311ab72e9a163c5a5e",
+          "hash": "f8830c1901feac081e6626438c1d66dc0193c1ec5a34a65b5d74c3c116db07a2",
           "importOrder": [
             "src/entry.ts",
             "src/mcp/tools.ts",
@@ -5841,6 +5990,7 @@
             "src/engine/random.ts",
             "src/tables/engine.ts",
             "src/tables/analyze.ts",
+            "src/tables/validate.ts",
             "src/bridge/handler.ts",
             "src/tables/schema.ts",
             "src/bridge/protocol.ts"
@@ -5859,42 +6009,58 @@
             "src/parser/parser.ts",
             "src/tables/analyze.ts",
             "src/tables/engine.ts",
-            "src/tables/schema.ts"
+            "src/tables/schema.ts",
+            "src/tables/validate.ts"
           ],
           "path": "src/mcp/server.ts",
           "sequences": [
             {
               "calls": [
                 {
-                  "line": 220,
+                  "line": 163,
+                  "name": "assertCollectionBounds",
+                  "target": {
+                    "file": "src/tables/validate.ts"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "requireCollection"
+            },
+            {
+              "calls": [
+                {
+                  "line": 224,
                   "name": "seededRng",
                   "target": {
                     "file": "src/engine/random.ts"
                   }
                 },
                 {
-                  "line": 221,
+                  "line": 225,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 222,
+                  "line": 226,
                   "name": "estimateAstAnalyzeRolls",
                   "target": {
                     "file": "src/engine/pipeline.ts"
                   }
                 },
                 {
-                  "line": 231,
+                  "line": 235,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
                   }
                 },
                 {
-                  "line": 231,
+                  "line": 235,
                   "name": "cryptoRng",
                   "passed": true,
                   "target": {
@@ -5902,63 +6068,63 @@
                   }
                 },
                 {
-                  "line": 240,
+                  "line": 244,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 241,
+                  "line": 245,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
                   }
                 },
                 {
-                  "line": 242,
+                  "line": 246,
                   "name": "computeStats",
                   "target": {
                     "file": "src/analyze/stats.ts"
                   }
                 },
                 {
-                  "line": 251,
+                  "line": 255,
                   "name": "probabilityAtLeast",
                   "target": {
                     "file": "src/analyze/stats.ts"
                   }
                 },
                 {
-                  "line": 265,
+                  "line": 269,
                   "name": "probabilityAtMost",
                   "target": {
                     "file": "src/analyze/stats.ts"
                   }
                 },
                 {
-                  "line": 268,
+                  "line": 272,
                   "name": "probabilityExactly",
                   "target": {
                     "file": "src/analyze/stats.ts"
                   }
                 },
                 {
-                  "line": 274,
+                  "line": 278,
                   "name": "probabilityInRange",
                   "target": {
                     "file": "src/analyze/stats.ts"
                   }
                 },
                 {
-                  "line": 278,
+                  "line": 282,
                   "name": "targetForProbability",
                   "target": {
                     "file": "src/analyze/stats.ts"
                   }
                 },
                 {
-                  "line": 290,
+                  "line": 294,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -5966,7 +6132,7 @@
                   "via": "analyze"
                 },
                 {
-                  "line": 291,
+                  "line": 295,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
@@ -5974,7 +6140,7 @@
                   "via": "analyze"
                 },
                 {
-                  "line": 294,
+                  "line": 298,
                   "name": "computeStats",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -5982,28 +6148,44 @@
                   "via": "analyze"
                 },
                 {
-                  "line": 306,
+                  "line": 310,
                   "name": "makeVersus",
                   "target": {
                     "file": "src/bridge/handler.ts"
                   }
                 },
                 {
-                  "line": 321,
+                  "line": 163,
+                  "name": "assertCollectionBounds",
+                  "target": {
+                    "file": "src/tables/validate.ts"
+                  },
+                  "via": "requireCollection"
+                },
+                {
+                  "line": 326,
                   "name": "rollGameTable",
                   "target": {
                     "file": "src/tables/engine.ts"
                   }
                 },
                 {
-                  "line": 346,
+                  "line": 326,
+                  "name": "cryptoRng",
+                  "passed": true,
+                  "target": {
+                    "file": "src/engine/random.ts"
+                  }
+                },
+                {
+                  "line": 351,
                   "name": "analyzeCollection",
                   "target": {
                     "file": "src/tables/analyze.ts"
                   }
                 },
                 {
-                  "line": 350,
+                  "line": 355,
                   "name": "serializeTableAnalysis",
                   "target": {
                     "file": "src/bridge/handler.ts"
@@ -6018,7 +6200,7 @@
             {
               "calls": [
                 {
-                  "line": 220,
+                  "line": 224,
                   "name": "seededRng",
                   "target": {
                     "file": "src/engine/random.ts"
@@ -6026,7 +6208,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 221,
+                  "line": 225,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6034,7 +6216,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 222,
+                  "line": 226,
                   "name": "estimateAstAnalyzeRolls",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -6042,7 +6224,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 231,
+                  "line": 235,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6050,7 +6232,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 231,
+                  "line": 235,
                   "name": "cryptoRng",
                   "passed": true,
                   "target": {
@@ -6059,7 +6241,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 240,
+                  "line": 244,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6067,7 +6249,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 241,
+                  "line": 245,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
@@ -6075,7 +6257,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 242,
+                  "line": 246,
                   "name": "computeStats",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6083,7 +6265,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 251,
+                  "line": 255,
                   "name": "probabilityAtLeast",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6091,7 +6273,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 265,
+                  "line": 269,
                   "name": "probabilityAtMost",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6099,7 +6281,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 268,
+                  "line": 272,
                   "name": "probabilityExactly",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6107,7 +6289,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 274,
+                  "line": 278,
                   "name": "probabilityInRange",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6115,7 +6297,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 278,
+                  "line": 282,
                   "name": "targetForProbability",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6123,7 +6305,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 290,
+                  "line": 294,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6131,7 +6313,7 @@
                   "via": "analyze"
                 },
                 {
-                  "line": 291,
+                  "line": 295,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
@@ -6139,7 +6321,7 @@
                   "via": "analyze"
                 },
                 {
-                  "line": 294,
+                  "line": 298,
                   "name": "computeStats",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6147,7 +6329,7 @@
                   "via": "analyze"
                 },
                 {
-                  "line": 306,
+                  "line": 310,
                   "name": "makeVersus",
                   "target": {
                     "file": "src/bridge/handler.ts"
@@ -6155,7 +6337,15 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 321,
+                  "line": 163,
+                  "name": "assertCollectionBounds",
+                  "target": {
+                    "file": "src/tables/validate.ts"
+                  },
+                  "via": "requireCollection"
+                },
+                {
+                  "line": 326,
                   "name": "rollGameTable",
                   "target": {
                     "file": "src/tables/engine.ts"
@@ -6163,7 +6353,16 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 346,
+                  "line": 326,
+                  "name": "cryptoRng",
+                  "passed": true,
+                  "target": {
+                    "file": "src/engine/random.ts"
+                  },
+                  "via": "handleToolCall"
+                },
+                {
+                  "line": 351,
                   "name": "analyzeCollection",
                   "target": {
                     "file": "src/tables/analyze.ts"
@@ -6171,7 +6370,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 350,
+                  "line": 355,
                   "name": "serializeTableAnalysis",
                   "target": {
                     "file": "src/bridge/handler.ts"
@@ -6179,7 +6378,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 449,
+                  "line": 454,
                   "name": "error",
                   "target": {
                     "file": "src/bridge/protocol.ts"
@@ -6195,7 +6394,7 @@
               "calls": [
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 220,
+                  "line": 224,
                   "name": "seededRng",
                   "target": {
                     "file": "src/engine/random.ts"
@@ -6204,7 +6403,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 221,
+                  "line": 225,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6213,7 +6412,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 222,
+                  "line": 226,
                   "name": "estimateAstAnalyzeRolls",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -6222,7 +6421,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 231,
+                  "line": 235,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6231,7 +6430,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 231,
+                  "line": 235,
                   "name": "cryptoRng",
                   "passed": true,
                   "target": {
@@ -6241,7 +6440,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 240,
+                  "line": 244,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6250,7 +6449,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 241,
+                  "line": 245,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
@@ -6259,7 +6458,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 242,
+                  "line": 246,
                   "name": "computeStats",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6268,7 +6467,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 251,
+                  "line": 255,
                   "name": "probabilityAtLeast",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6277,7 +6476,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 265,
+                  "line": 269,
                   "name": "probabilityAtMost",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6286,7 +6485,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 268,
+                  "line": 272,
                   "name": "probabilityExactly",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6295,7 +6494,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 274,
+                  "line": 278,
                   "name": "probabilityInRange",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6304,7 +6503,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 278,
+                  "line": 282,
                   "name": "targetForProbability",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6313,7 +6512,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 290,
+                  "line": 294,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6322,7 +6521,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 291,
+                  "line": 295,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
@@ -6331,7 +6530,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 294,
+                  "line": 298,
                   "name": "computeStats",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6340,7 +6539,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 306,
+                  "line": 310,
                   "name": "makeVersus",
                   "target": {
                     "file": "src/bridge/handler.ts"
@@ -6349,7 +6548,16 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 321,
+                  "line": 163,
+                  "name": "assertCollectionBounds",
+                  "target": {
+                    "file": "src/tables/validate.ts"
+                  },
+                  "via": "requireCollection"
+                },
+                {
+                  "branch": "Array.isArray(parsed)",
+                  "line": 326,
                   "name": "rollGameTable",
                   "target": {
                     "file": "src/tables/engine.ts"
@@ -6358,7 +6566,17 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 346,
+                  "line": 326,
+                  "name": "cryptoRng",
+                  "passed": true,
+                  "target": {
+                    "file": "src/engine/random.ts"
+                  },
+                  "via": "handleToolCall"
+                },
+                {
+                  "branch": "Array.isArray(parsed)",
+                  "line": 351,
                   "name": "analyzeCollection",
                   "target": {
                     "file": "src/tables/analyze.ts"
@@ -6367,7 +6585,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 350,
+                  "line": 355,
                   "name": "serializeTableAnalysis",
                   "target": {
                     "file": "src/bridge/handler.ts"
@@ -6376,7 +6594,7 @@
                 },
                 {
                   "branch": "Array.isArray(parsed)",
-                  "line": 449,
+                  "line": 454,
                   "name": "error",
                   "target": {
                     "file": "src/bridge/protocol.ts"
@@ -6392,7 +6610,7 @@
             {
               "calls": [
                 {
-                  "line": 220,
+                  "line": 224,
                   "name": "seededRng",
                   "target": {
                     "file": "src/engine/random.ts"
@@ -6400,7 +6618,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 221,
+                  "line": 225,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6408,7 +6626,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 222,
+                  "line": 226,
                   "name": "estimateAstAnalyzeRolls",
                   "target": {
                     "file": "src/engine/pipeline.ts"
@@ -6416,7 +6634,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 231,
+                  "line": 235,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6424,7 +6642,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 231,
+                  "line": 235,
                   "name": "cryptoRng",
                   "passed": true,
                   "target": {
@@ -6433,7 +6651,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 240,
+                  "line": 244,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6441,7 +6659,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 241,
+                  "line": 245,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
@@ -6449,7 +6667,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 242,
+                  "line": 246,
                   "name": "computeStats",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6457,7 +6675,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 251,
+                  "line": 255,
                   "name": "probabilityAtLeast",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6465,7 +6683,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 265,
+                  "line": 269,
                   "name": "probabilityAtMost",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6473,7 +6691,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 268,
+                  "line": 272,
                   "name": "probabilityExactly",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6481,7 +6699,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 274,
+                  "line": 278,
                   "name": "probabilityInRange",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6489,7 +6707,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 278,
+                  "line": 282,
                   "name": "targetForProbability",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6497,7 +6715,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 290,
+                  "line": 294,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6505,7 +6723,7 @@
                   "via": "analyze"
                 },
                 {
-                  "line": 291,
+                  "line": 295,
                   "name": "computeDistributionWithMethod",
                   "target": {
                     "file": "src/analyze/distribution.ts"
@@ -6513,7 +6731,7 @@
                   "via": "analyze"
                 },
                 {
-                  "line": 294,
+                  "line": 298,
                   "name": "computeStats",
                   "target": {
                     "file": "src/analyze/stats.ts"
@@ -6521,7 +6739,7 @@
                   "via": "analyze"
                 },
                 {
-                  "line": 306,
+                  "line": 310,
                   "name": "makeVersus",
                   "target": {
                     "file": "src/bridge/handler.ts"
@@ -6529,7 +6747,15 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 321,
+                  "line": 163,
+                  "name": "assertCollectionBounds",
+                  "target": {
+                    "file": "src/tables/validate.ts"
+                  },
+                  "via": "requireCollection"
+                },
+                {
+                  "line": 326,
                   "name": "rollGameTable",
                   "target": {
                     "file": "src/tables/engine.ts"
@@ -6537,7 +6763,16 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 346,
+                  "line": 326,
+                  "name": "cryptoRng",
+                  "passed": true,
+                  "target": {
+                    "file": "src/engine/random.ts"
+                  },
+                  "via": "handleToolCall"
+                },
+                {
+                  "line": 351,
                   "name": "analyzeCollection",
                   "target": {
                     "file": "src/tables/analyze.ts"
@@ -6545,7 +6780,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 350,
+                  "line": 355,
                   "name": "serializeTableAnalysis",
                   "target": {
                     "file": "src/bridge/handler.ts"
@@ -6553,7 +6788,7 @@
                   "via": "handleToolCall"
                 },
                 {
-                  "line": 449,
+                  "line": 454,
                   "name": "error",
                   "target": {
                     "file": "src/bridge/protocol.ts"
@@ -6681,28 +6916,39 @@
             {
               "in": "analyzeCollection",
               "kind": "throw",
-              "line": 135
+              "line": 142
+            },
+            {
+              "in": "analyzeTableInner",
+              "kind": "throw",
+              "line": 208
+            },
+            {
+              "in": "analyzeTableInner",
+              "kind": "throw",
+              "line": 229
             },
             {
               "in": "analyzeTableInner",
               "kind": "catch",
-              "line": 211
+              "line": 243
             }
           ],
-          "hash": "b20fcfd51662ba98596ddacb8603817de6a0ca8d4577363eaf822f3eb29c5685",
+          "hash": "96d20e1781c0acd7a50750e6e861c3c880f6f4e112314f165e5f8a4f0dc02b40",
           "importsFiles": [
             "src/analyze/distribution.ts",
             "src/parser/parser.ts",
             "src/tables/conditions.ts",
             "src/tables/engine.ts",
-            "src/tables/schema.ts"
+            "src/tables/schema.ts",
+            "src/tables/validate.ts"
           ],
           "path": "src/tables/analyze.ts",
           "sequences": [
             {
               "calls": [
                 {
-                  "line": 51,
+                  "line": 56,
                   "name": "weightScale",
                   "target": {
                     "file": "src/tables/engine.ts"
@@ -6717,7 +6963,14 @@
             {
               "calls": [
                 {
-                  "line": 147,
+                  "line": 125,
+                  "name": "assertCollectionBounds",
+                  "target": {
+                    "file": "src/tables/validate.ts"
+                  }
+                },
+                {
+                  "line": 155,
                   "name": "filterEligibleEntries",
                   "target": {
                     "file": "src/tables/conditions.ts"
@@ -6725,7 +6978,7 @@
                   "via": "analyzeTableInner"
                 },
                 {
-                  "line": 51,
+                  "line": 56,
                   "name": "weightScale",
                   "target": {
                     "file": "src/tables/engine.ts"
@@ -6733,7 +6986,7 @@
                   "via": "scaledWeights"
                 },
                 {
-                  "line": 208,
+                  "line": 240,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6741,7 +6994,7 @@
                   "via": "analyzeTableInner"
                 },
                 {
-                  "line": 208,
+                  "line": 240,
                   "name": "computeDistribution",
                   "target": {
                     "file": "src/analyze/distribution.ts"
@@ -6757,7 +7010,14 @@
             {
               "calls": [
                 {
-                  "line": 147,
+                  "line": 139,
+                  "name": "assertCollectionBounds",
+                  "target": {
+                    "file": "src/tables/validate.ts"
+                  }
+                },
+                {
+                  "line": 155,
                   "name": "filterEligibleEntries",
                   "target": {
                     "file": "src/tables/conditions.ts"
@@ -6765,7 +7025,7 @@
                   "via": "analyzeTableInner"
                 },
                 {
-                  "line": 51,
+                  "line": 56,
                   "name": "weightScale",
                   "target": {
                     "file": "src/tables/engine.ts"
@@ -6773,7 +7033,7 @@
                   "via": "scaledWeights"
                 },
                 {
-                  "line": 208,
+                  "line": 240,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6781,7 +7041,7 @@
                   "via": "analyzeTableInner"
                 },
                 {
-                  "line": 208,
+                  "line": 240,
                   "name": "computeDistribution",
                   "target": {
                     "file": "src/analyze/distribution.ts"
@@ -6797,14 +7057,14 @@
             {
               "calls": [
                 {
-                  "line": 147,
+                  "line": 155,
                   "name": "filterEligibleEntries",
                   "target": {
                     "file": "src/tables/conditions.ts"
                   }
                 },
                 {
-                  "line": 51,
+                  "line": 56,
                   "name": "weightScale",
                   "target": {
                     "file": "src/tables/engine.ts"
@@ -6812,14 +7072,14 @@
                   "via": "scaledWeights"
                 },
                 {
-                  "line": 208,
+                  "line": 240,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 208,
+                  "line": 240,
                   "name": "computeDistribution",
                   "target": {
                     "file": "src/analyze/distribution.ts"
@@ -6857,30 +7117,40 @@
             {
               "in": "rollGameTable",
               "kind": "throw",
-              "line": 27
+              "line": 40
             },
             {
               "in": "rollGameTable",
               "kind": "throw",
-              "line": 32
+              "line": 44
             },
             {
               "in": "rollGameTable",
               "kind": "throw",
-              "line": 38
+              "line": 52
+            },
+            {
+              "in": "rollGameTable",
+              "kind": "throw",
+              "line": 58
+            },
+            {
+              "in": "rollGameTable",
+              "kind": "throw",
+              "line": 75
             },
             {
               "in": "rollMultiple",
               "kind": "throw",
-              "line": 74
+              "line": 100
             },
             {
               "in": "weightedSelect",
               "kind": "throw",
-              "line": 159
+              "line": 189
             }
           ],
-          "hash": "8eeafffe985511bb5d89014f97980d77c027b689606ed7195adebc7289523c01",
+          "hash": "fd312b5215719385e0029850d099f31903d759235eb32d3d4254692263a8e914",
           "importsFiles": [
             "src/engine/random.ts",
             "src/engine/roller.ts",
@@ -6894,14 +7164,14 @@
             {
               "calls": [
                 {
-                  "line": 36,
+                  "line": 56,
                   "name": "filterEligibleEntries",
                   "target": {
                     "file": "src/tables/conditions.ts"
                   }
                 },
                 {
-                  "line": 202,
+                  "line": 232,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6909,7 +7179,7 @@
                   "via": "resolveEntry"
                 },
                 {
-                  "line": 203,
+                  "line": 233,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6917,7 +7187,7 @@
                   "via": "resolveEntry"
                 },
                 {
-                  "line": 210,
+                  "line": 240,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6925,7 +7195,7 @@
                   "via": "resolveEntry"
                 },
                 {
-                  "line": 211,
+                  "line": 241,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6933,7 +7203,7 @@
                   "via": "resolveEntry"
                 },
                 {
-                  "line": 219,
+                  "line": 249,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6941,7 +7211,7 @@
                   "via": "resolveEntry"
                 },
                 {
-                  "line": 220,
+                  "line": 250,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -6958,7 +7228,7 @@
               "calls": [
                 {
                   "branch": "table.allowDuplicates",
-                  "line": 36,
+                  "line": 56,
                   "name": "filterEligibleEntries",
                   "target": {
                     "file": "src/tables/conditions.ts"
@@ -6976,7 +7246,7 @@
                       }
                     }
                   ],
-                  "line": 202,
+                  "line": 232,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -6995,7 +7265,7 @@
                       "via": "rollDiceGroup"
                     }
                   ],
-                  "line": 203,
+                  "line": 233,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -7013,7 +7283,7 @@
                       }
                     }
                   ],
-                  "line": 210,
+                  "line": 240,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -7032,7 +7302,7 @@
                       "via": "rollDiceGroup"
                     }
                   ],
-                  "line": 211,
+                  "line": 241,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -7050,7 +7320,7 @@
                       }
                     }
                   ],
-                  "line": 219,
+                  "line": 249,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
@@ -7069,7 +7339,7 @@
                       "via": "rollDiceGroup"
                     }
                   ],
-                  "line": 220,
+                  "line": 250,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -7077,7 +7347,7 @@
                   "via": "resolveEntry"
                 },
                 {
-                  "line": 98,
+                  "line": 128,
                   "name": "filterEligibleEntries",
                   "target": {
                     "file": "src/tables/conditions.ts"
@@ -7092,42 +7362,42 @@
             {
               "calls": [
                 {
-                  "line": 202,
+                  "line": 232,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 203,
+                  "line": 233,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
                   }
                 },
                 {
-                  "line": 210,
+                  "line": 240,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 211,
+                  "line": 241,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
                   }
                 },
                 {
-                  "line": 219,
+                  "line": 249,
                   "name": "parse",
                   "target": {
                     "file": "src/parser/parser.ts"
                   }
                 },
                 {
-                  "line": 220,
+                  "line": 250,
                   "name": "evaluate",
                   "target": {
                     "file": "src/engine/roller.ts"
@@ -7146,26 +7416,62 @@
           "path": "src/tables/schema.ts"
         },
         {
+          "entry": "validateGameTables",
+          "entryRule": 4,
           "exports": [
+            "assertCollectionBounds",
             "validateGameTables"
           ],
           "failurePaths": [
             {
+              "in": "assertCollectionBounds",
+              "kind": "throw",
+              "line": 17
+            },
+            {
+              "in": "assertCollectionBounds",
+              "kind": "throw",
+              "line": 25
+            },
+            {
+              "in": "assertCollectionBounds",
+              "kind": "throw",
+              "line": 32
+            },
+            {
+              "in": "assertCollectionBounds",
+              "kind": "throw",
+              "line": 39
+            },
+            {
               "in": "validateGameTables",
               "kind": "catch",
-              "line": 53
+              "line": 97
             }
           ],
-          "hash": "9f908ef23b9feab5714ff36e28f600284a7bb2630d11029c36540bcf4785cfd7",
-          "importOrder": [
-            "src/tables/schema.ts",
-            "src/parser/parser.ts"
-          ],
+          "hash": "659a3836dfb8a16d5e720a600dfc4be371850ffb399b010fe8aadeeaa8bca8fc",
           "importsFiles": [
             "src/parser/parser.ts",
             "src/tables/schema.ts"
           ],
-          "path": "src/tables/validate.ts"
+          "path": "src/tables/validate.ts",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 96,
+                  "name": "parse",
+                  "target": {
+                    "file": "src/parser/parser.ts"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "validateGameTables"
+            }
+          ]
         }
       ],
       "globs": [
@@ -7176,19 +7482,19 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 2,
+          "reads": 3,
           "where": [
             "caller"
           ],
           "writes": 0
         }
       ],
-      "outsideReads": 2,
+      "outsideReads": 3,
       "role": "code",
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 30,
+      "testedBy": 32,
       "unresolvedSites": 0
     },
     {
@@ -7353,7 +7659,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "09fea5fef3d9862d03337e9fed588ab88c3512da0a5b04ca2531a8cc3c01edf7",
+          "hash": "57599c08fa3b7bbf53949ff977b11f75a20f8d68c12b3a6a99fcc2540316176d",
           "importNames": [
             {
               "form": "import",
@@ -7407,7 +7713,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "d37cc97551e04763c326295226503821867b47e2ab72df69a3d192466e484f22",
+          "hash": "90d04451b82a779ace3a5dd8a6e34d15c0bb7dae9f91a2aed674d82c583de8b4",
           "importNames": [
             {
               "form": "import",
@@ -7459,7 +7765,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "c4ac4bf5457515b66e0b378cc4693a14e50efd2a8b2972aba585dfe0cf3fe548",
+          "hash": "046da84bff588f52aa35f08a87280109f60d2849d6e342960596fdc8dcfe4b0f",
           "importNames": [
             {
               "form": "import",
@@ -7690,6 +7996,55 @@
             }
           ],
           "path": "tests/cli.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "d11c8df050158d90e8f344dcde3b8d74f043664e7fc10c87f705138e0c4665bc",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "src/parser/parser.ts",
+            "src/analyze/distribution.ts",
+            "src/analyze/stats.ts",
+            "src/analyze/montecarlo.ts",
+            "src/engine/roller.ts",
+            "src/engine/random.ts",
+            "src/bridge/handler.ts"
+          ],
+          "importsFiles": [
+            "src/analyze/distribution.ts",
+            "src/analyze/montecarlo.ts",
+            "src/analyze/stats.ts",
+            "src/bridge/handler.ts",
+            "src/engine/random.ts",
+            "src/engine/roller.ts",
+            "src/parser/parser.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/convolve-perf.test.ts",
           "testFramework": "vitest"
         },
         {
@@ -8073,6 +8428,73 @@
             }
           ],
           "path": "tests/fuzz.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "1b3cd965252704deaf0ab98a0cffb5b9a34805e20ad74630668b237a6f22ce49",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "afterEach"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "src/parser/parser.ts",
+            "src/engine/roller.ts",
+            "src/engine/pipeline.ts",
+            "src/analyze/distribution.ts",
+            "src/analyze/stats.ts",
+            "src/bridge/handler.ts",
+            "src/bridge/server.ts",
+            "src/bridge/protocol.ts",
+            "src/mcp/server.ts",
+            "src/tables/engine.ts",
+            "src/tables/analyze.ts",
+            "src/tables/validate.ts",
+            "src/tables/schema.ts"
+          ],
+          "importsFiles": [
+            "src/analyze/distribution.ts",
+            "src/analyze/stats.ts",
+            "src/bridge/handler.ts",
+            "src/bridge/protocol.ts",
+            "src/bridge/server.ts",
+            "src/engine/pipeline.ts",
+            "src/engine/roller.ts",
+            "src/mcp/server.ts",
+            "src/parser/parser.ts",
+            "src/tables/analyze.ts",
+            "src/tables/engine.ts",
+            "src/tables/schema.ts",
+            "src/tables/validate.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/gg7-roll-hardening.test.ts",
           "testFramework": "vitest"
         },
         {
@@ -8723,7 +9145,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 30
+          "files": 32
         },
         {
           "boundary": "site",
@@ -8825,7 +9247,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 30,
+          "files": 32,
           "job": "test",
           "runner": "vitest",
           "step": "5",
@@ -9356,7 +9778,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 30
+          "files": 32
         },
         {
           "boundary": "site",
@@ -9436,7 +9858,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 30,
+          "files": 32,
           "job": "verify",
           "runner": "vitest",
           "step": "Verify (build + typecheck + test)",
@@ -9798,7 +10220,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 19
+          "files": 20
         }
       ],
       "readers": [],
@@ -9840,7 +10262,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 20
+          "files": 21
         }
       ],
       "readers": [],
@@ -9899,8 +10321,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "673556aa8899a87723aa56f317c1d81a8086e2e6",
-    "tracked": 143
+    "commit": "9599c6e0c879d5315994ea468b7c073d93540f7a",
+    "tracked": 145
   },
   "landings": [
     {
@@ -10120,6 +10542,18 @@
     {
       "readers": [
         {
+          "by": "tests/gg7-roll-hardening.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/components/DiceLab.astro",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "site/astro.config.mjs",
           "call": "content-collection",
           "confidence": "ast"
@@ -10137,6 +10571,18 @@
         }
       ],
       "target": "site/src/content/docs/handbook",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/gg7-roll-hardening.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/styles/global.css",
       "writers": []
     },
     {
@@ -10195,7 +10641,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "2.1.7"
+      "version": "2.1.8"
     },
     {
       "name": "site",
@@ -10274,8 +10720,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.4.0",
-      "version": "2.4.0",
+      "range": "^2.4.3",
+      "version": "2.4.3",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -10320,12 +10766,12 @@
       "name": "@mcptoolshop/roll",
       "purl": "pkg:npm/%40mcptoolshop/roll",
       "repository": "https://github.com/mcp-tool-shop-org/roll",
-      "version": "2.1.7"
+      "version": "2.1.8"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 44,
+  "testFiles": 46,
   "unassigned": [
     {
       "hash": "0de37781de3f444b1a3d017244f73f153a184bdbce4e9e3892355ea113f12305",

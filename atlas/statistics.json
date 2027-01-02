@@ -118,7 +118,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 3,
+      "qualifyingSourceCommits": 4,
       "rebaseline": null
     },
     {
@@ -132,12 +132,12 @@
           "tests"
         ]
       },
-      "cohesion": null,
+      "cohesion": 1,
       "cohesionDropped": false,
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 9,
+      "qualifyingSourceCommits": 12,
       "rebaseline": null
     },
     {
@@ -153,7 +153,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 13,
+      "qualifyingSourceCommits": 17,
       "rebaseline": null
     }
   ],
@@ -277,17 +277,17 @@
       },
       {
         "commits": 21,
-        "lines": 2623,
+        "lines": 2647,
         "path": "atlas/page.json"
       },
       {
         "commits": 21,
-        "lines": 4947,
+        "lines": 5308,
         "path": "atlas/statistics.json"
       },
       {
         "commits": 21,
-        "lines": 25961,
+        "lines": 25968,
         "path": "atlas/structure.json"
       },
       {
@@ -486,18 +486,18 @@
         "path": "package.json"
       },
       {
-        "commits": 2,
-        "lines": 13,
+        "commits": 3,
+        "lines": 17,
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 5,
-        "lines": 7973,
+        "commits": 6,
+        "lines": 7981,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 2,
-        "lines": 8,
+        "commits": 3,
+        "lines": 10,
         "path": "site/package.json"
       },
       {
@@ -506,8 +506,8 @@
         "path": "site/public/favicon.svg"
       },
       {
-        "commits": 1,
-        "lines": 2403,
+        "commits": 2,
+        "lines": 2464,
         "path": "site/src/components/DiceLab.astro"
       },
       {
@@ -537,8 +537,13 @@
       },
       {
         "commits": 1,
-        "lines": 331,
-        "path": "site/src/lib/dice-lab-core.ts"
+        "lines": 122,
+        "path": "site/src/lib/dice-lab-core.d.mts"
+      },
+      {
+        "commits": 1,
+        "lines": 241,
+        "path": "site/src/lib/dice-lab-core.mjs"
       },
       {
         "commits": 1,
@@ -551,23 +556,23 @@
         "path": "site/src/site-config.ts"
       },
       {
-        "commits": 1,
-        "lines": 25,
+        "commits": 2,
+        "lines": 42,
         "path": "site/src/styles/global.css"
       },
       {
-        "commits": 1,
-        "lines": 69,
+        "commits": 2,
+        "lines": 121,
         "path": "site/src/styles/starlight-custom.css"
       },
       {
-        "commits": 7,
-        "lines": 1652,
+        "commits": 10,
+        "lines": 2262,
         "path": "src/analyze/distribution.ts"
       },
       {
-        "commits": 4,
-        "lines": 135,
+        "commits": 5,
+        "lines": 251,
         "path": "src/analyze/montecarlo.ts"
       },
       {
@@ -576,28 +581,33 @@
         "path": "src/analyze/stats.ts"
       },
       {
-        "commits": 6,
-        "lines": 204,
+        "commits": 7,
+        "lines": 213,
         "path": "src/bin.ts"
       },
       {
-        "commits": 3,
-        "lines": 109,
+        "commits": 5,
+        "lines": 154,
         "path": "src/bridge/handler.ts"
       },
       {
-        "commits": 1,
-        "lines": 6,
+        "commits": 2,
+        "lines": 10,
         "path": "src/bridge/protocol.ts"
       },
       {
-        "commits": 3,
-        "lines": 60,
+        "commits": 1,
+        "lines": 97,
+        "path": "src/bridge/server.ts"
+      },
+      {
+        "commits": 4,
+        "lines": 62,
         "path": "src/display/format.ts"
       },
       {
-        "commits": 7,
-        "lines": 1194,
+        "commits": 9,
+        "lines": 1597,
         "path": "src/engine/pipeline.ts"
       },
       {
@@ -606,13 +616,13 @@
         "path": "src/engine/random.ts"
       },
       {
-        "commits": 2,
-        "lines": 46,
+        "commits": 3,
+        "lines": 63,
         "path": "src/engine/roller.ts"
       },
       {
-        "commits": 5,
-        "lines": 53,
+        "commits": 6,
+        "lines": 55,
         "path": "src/index.ts"
       },
       {
@@ -621,8 +631,8 @@
         "path": "src/loot/table.ts"
       },
       {
-        "commits": 6,
-        "lines": 87,
+        "commits": 7,
+        "lines": 108,
         "path": "src/mcp/server.ts"
       },
       {
@@ -637,12 +647,17 @@
       },
       {
         "commits": 1,
-        "lines": 8,
+        "lines": 62,
+        "path": "src/tables/analyze.ts"
+      },
+      {
+        "commits": 2,
+        "lines": 50,
         "path": "src/tables/engine.ts"
       },
       {
-        "commits": 1,
-        "lines": 4,
+        "commits": 2,
+        "lines": 50,
         "path": "src/tables/validate.ts"
       },
       {
@@ -657,6 +672,21 @@
       },
       {
         "commits": 1,
+        "lines": 18,
+        "path": "tests/boundary-fixups.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 8,
+        "path": "tests/boundary-observability.test.ts"
+      },
+      {
+        "commits": 1,
+        "lines": 2,
+        "path": "tests/boundary-security.test.ts"
+      },
+      {
+        "commits": 1,
         "lines": 15,
         "path": "tests/bridge.test.ts"
       },
@@ -664,6 +694,11 @@
         "commits": 1,
         "lines": 51,
         "path": "tests/browser-purity.test.ts"
+      },
+      {
+        "commits": 2,
+        "lines": 256,
+        "path": "tests/convolve-perf.test.ts"
       },
       {
         "commits": 1,
@@ -696,6 +731,11 @@
         "path": "tests/fuzz.test.ts"
       },
       {
+        "commits": 2,
+        "lines": 533,
+        "path": "tests/gg7-roll-hardening.test.ts"
+      },
+      {
         "commits": 1,
         "lines": 104,
         "path": "tests/mcp.test.ts"
@@ -721,9 +761,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-29T12:40:23.357Z",
+  "generatedAt": "2027-01-02T18:59:53.078Z",
   "generatedFrom": {
-    "commit": "673556aa8899a87723aa56f317c1d81a8086e2e6"
+    "commit": "9599c6e0c879d5315994ea468b7c073d93540f7a"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -985,10 +1025,17 @@
       "either": 11,
       "shared": 9,
       "strength": 0.818182
+    },
+    {
+      "a": "src/analyze/distribution.ts",
+      "b": "src/engine/pipeline.ts",
+      "either": 8,
+      "shared": 5,
+      "strength": 0.625
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 37,
+    "appliedChangesetLimit": 37.5,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -997,16 +1044,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-29T07:31:07-05:00",
-    "inScopeFiles": 148,
+    "headDate": "2027-01-02T07:51:53-05:00",
+    "inScopeFiles": 150,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 51,
+    "qualifyingCommits": 55,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-02T12:31:07.000Z",
+    "since": "2026-07-06T12:51:53.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
