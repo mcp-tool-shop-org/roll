@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.1.8] - 2027-01-02
+
+- feat(site): add interactive Dice & Exact Probability Lab with WCAG 2.2 AA accessibility and Slate Dark / light-mode handbook contrast alignment (#43, #44, #45)
+- perf(analyze,engine): add `O((N + M) log(N + M))` exact comparison sweep, dense convolution for large dice pools, and compiled scalar Monte Carlo sampler (#44, #47)
+- security(analyze,bridge,tables): harden exact analysis DP bounds and bridge/engine/table DoS guards, and stabilize Monte Carlo wall-clock test assertions under V8 coverage (#45, #46)
+
 ## [2.1.7] - 2026-12-12
 
 - feat(browser): switch `cryptoRng` from `node:crypto` `randomInt` to unbiased rejection-sampled Web Crypto `globalThis.crypto.getRandomValues` and add `"sideEffects": false`, making `.`, `./tables`, and `./bridge` 100% browser-pure with zero `node:*` imports

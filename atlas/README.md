@@ -1,18 +1,20 @@
 # roll: how it works
 
-Mapped at 2026-12-29 from commit 673556a by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 9599c6e by Atlas 1.28.0.
 
 ## What this is
 
-9 parts, mostly TypeScript (62 files), Rust (27), Astro (2), CSS (2) and JavaScript (2). Work enters through 11 doors; the busiest is CI, which reaches 5 parts. It publishes to npm. It deploys a site to GitHub Pages. People run roll, roll-bridge and roll-mcp. People import @mcptoolshop/roll. fuzz_parse_eval, fuzz_receipt_verify and roll are commands built from crates/roll-cli and fuzz (nothing ships them).
+9 parts, mostly TypeScript (64 files), Rust (27), Astro (2), CSS (2) and JavaScript (2). Work enters through 11 doors; the busiest is CI, which reaches 5 parts. It publishes to npm. It deploys a site to GitHub Pages. People run roll, roll-bridge and roll-mcp. People import @mcptoolshop/roll. fuzz_parse_eval, fuzz_receipt_verify and roll are commands built from crates/roll-cli and fuzz (nothing ships them).
 
-## What changed since 2026-12-29 (f6fdd13)
+## What changed since 2026-12-29 (673556a)
 
-Nothing structural changed since 2026-12-29; 2 files added, 1 removed and 2 changed content.
+- site/src/components/DiceLab.astro is now read by tests/gg7-roll-hardening.test.ts.
+- site/src/styles/global.css is now read by tests/gg7-roll-hardening.test.ts.
+- 2 files added and 26 changed content, across 4 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request; on a push touching 15 paths; or by hand. Runs crates/roll-cli/src/main.rs, src/bin.ts, crates/roll-cli/tests/ and 41 more; builds src/; checks crates/roll-cli/src/lib.rs and crates/roll-core/src/lib.rs.
+1. **CI.** On a pull request; on a push touching 15 paths; or by hand. Runs crates/roll-cli/src/main.rs, src/bin.ts, crates/roll-cli/tests/ and 43 more; builds src/; checks crates/roll-cli/src/lib.rs and crates/roll-core/src/lib.rs.
 2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs tests/; builds src/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`53 13 * * 3`), Wednesday at 13:53 UTC; or by hand. Runs no file this map can see.
@@ -107,7 +109,7 @@ Beside the path, src/bin.ts also calls src/loot/table.ts.
 
 ## What this map cannot see
 
-- 3 writes and 4 reads go to a path their caller passes, not to this repository.
+- 3 writes and 5 reads go to a path their caller passes, not to this repository.
 - 1 file belongs to no part: docs/spec/roll-3.0.md.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
